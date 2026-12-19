@@ -568,28 +568,37 @@
     <div class="h-right">
       <button class="pill-btn solid" id="btn-scan">Scan</button>
       <button class="pill-btn" id="btn-reset">Reset</button>
-      <button class="pill-btn" id="btn-settings" title="Chart &amp; Candle Settings">⚙</button>
-      <button class="pill-btn" id="btn-sidebar" title="Toggle Watchlist">◫</button>
+      <button class="pill-btn" id="btn-screenshot" title="Copy Screenshot (Ctrl+Shift+S)" aria-label="Copy Screenshot">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <button class="pill-btn" id="btn-settings" title="Customize">⚙</button>
+      <button class="pill-btn" id="btn-sidebar" title="Minimize Watchlist">◫</button>
     </div>
   </header>
 
   <div class="settings-pop" id="settings-pop" hidden>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+      <strong>Customize</strong>
+      <button class="pill-btn" id="settingsCloseBtn" type="button" title="Close" style="padding:2px 8px;font-size:12px">×</button>
+    </div>
     <div class="set-row">
       <span>Theme</span>
       <select id="themeSelect">
-        <option value="light">Light</option>
-        <option value="emerald">Emerald</option>
-        <option value="dark">Dark</option>
+        <option value="emerald">Emerald (Reference)</option>
+        <option value="light">Warm (Present)</option>
+        <option value="dark">Dark Mode</option>
       </select>
     </div>
     <div class="set-row">
-      <span>Bull Candle</span>
+      <span>Bullish Candle</span>
       <input type="color" id="bullColor" value="#2962ff" />
     </div>
     <div class="set-row">
-      <span>Bear Candle</span>
+      <span>Bearish Candle</span>
       <input type="color" id="bearColor" value="#14171f" />
     </div>
+    <div class="set-row"><label for="autoOverlayChk">Strategy Markings</label><input type="checkbox" id="autoOverlayChk" checked /></div>
+    <div class="set-row"><label for="gridChk">Grid Lines</label><input type="checkbox" id="gridChk" /></div>
     <div class="set-row" style="gap:6px;">
       <button class="pill-btn" id="preset-blue-black" style="flex:1; justify-content:center;">Blue/Black</button>
       <button class="pill-btn" id="preset-green-red" style="flex:1; justify-content:center;">Green/Red</button>
@@ -690,6 +699,8 @@
       bullColor: "#2962ff",
       bearColor: "#14171f",
       theme: "light",
+      showGrid: false,
+      autoOverlay: true,
       drawingsByKey: {},
       draft: null,
       textPt: null,
@@ -822,7 +833,7 @@
       const dark = theme === "dark";
       const bg = dark ? "#161a23" : "#ffffff";
       const txt = dark ? "#e4e7ef" : "#14171f";
-      const grid = dark ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.035)";
+      const grid = state.showGrid ? (dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)") : "transparent";
       const border = dark ? "#252a36" : "#e7e5dd";
 
       chart.applyOptions({
@@ -846,6 +857,7 @@
 
     function drawMsOverlay() {
       msOverlay.innerHTML = "";
+      if (!state.autoOverlay) return;
       const setup = state.setup;
       if (!setup || !state.bars.length) return;
       const ts = chart.timeScale();
@@ -1450,6 +1462,49 @@
       if (!adxPane.hidden) adxChart.priceScale("right").applyOptions({ autoScale: true });
       drawMsOverlay();
     };
+    document.getElementById("settingsCloseBtn").onclick = () => {
+      document.getElementById("settings-pop").hidden = true;
+    };
+    document.getElementById("autoOverlayChk").onchange = (e) => {
+      state.autoOverlay = e.target.checked;
+      try { localStorage.setItem("nifty_auto_overlay", state.autoOverlay ? "1" : "0"); } catch {}
+      drawMsOverlay();
+    };
+    document.getElementById("gridChk").onchange = (e) => {
+      state.showGrid = e.target.checked;
+      try { localStorage.setItem("nifty_show_grid", state.showGrid ? "1" : "0"); } catch {}
+      applyTheme(state.theme);
+    };
+    async function captureChartScreenshot() {
+      const btn = document.getElementById("btn-screenshot");
+      try {
+        const base = chart.takeScreenshot();
+        const out = document.createElement("canvas");
+        out.width = base.width;
+        out.height = base.height;
+        const ctx = out.getContext("2d");
+        ctx.drawImage(base, 0, 0);
+        ctx.drawImage(drawCanvas, 0, 0, out.width, out.height);
+        const blob = await new Promise((res) => out.toBlob(res, "image/png"));
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          btn.style.borderColor = "var(--green)";
+          setTimeout(() => { btn.style.borderColor = ""; }, 1200);
+        } else {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `${state.symbol.replace(/\.NS$/, "")}_${state.tf}.png`;
+          a.click();
+        }
+      } catch {}
+    }
+    document.getElementById("btn-screenshot").onclick = captureChartScreenshot;
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        captureChartScreenshot();
+      }
+    });
     document.getElementById("btn-settings").onclick = (e) => {
       e.stopPropagation();
       const pop = document.getElementById("settings-pop");
@@ -1514,7 +1569,11 @@
       if (savedBear) state.bearColor = savedBear;
       const savedDraw = localStorage.getItem("nifty_drawings_v1");
       if (savedDraw) state.drawingsByKey = JSON.parse(savedDraw) || {};
+      if (localStorage.getItem("nifty_show_grid") === "1") state.showGrid = true;
+      if (localStorage.getItem("nifty_auto_overlay") === "0") state.autoOverlay = false;
     } catch {}
+    document.getElementById("gridChk").checked = state.showGrid;
+    document.getElementById("autoOverlayChk").checked = state.autoOverlay;
     applyTheme(state.theme);
 
     (async function init() {
