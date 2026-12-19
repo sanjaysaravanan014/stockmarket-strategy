@@ -18,13 +18,12 @@
       --green: #0b875b;
       --red: #d92d20;
       --gold: #c7b278;
-      --purple: #9333ea;
-      --purple-bg: rgba(147, 51, 234, 0.14);
-      --purple-border: rgba(147, 51, 234, 0.72);
       --hover: #f3f1ea;
       --active: #eef2ff;
       --wl-bg: #ffffff;
       --wl-row-bg: #f9f8f4;
+      --fib-line: #8c919e;
+      --arrow-line: #14171f;
     }
     [data-theme="emerald"] {
       --bg: #f4f7f6;
@@ -37,6 +36,8 @@
       --active: #e6f2ef;
       --wl-bg: #ffffff;
       --wl-row-bg: #ffffff;
+      --fib-line: #8c919e;
+      --arrow-line: #14171f;
     }
     [data-theme="dark"] {
       --bg: #0f1218;
@@ -49,8 +50,156 @@
       --active: #232b3e;
       --wl-bg: #161a23;
       --wl-row-bg: #1c212c;
-      --purple-bg: rgba(168, 85, 247, 0.18);
-      --purple-border: rgba(192, 132, 252, 0.8);
+      --fib-line: #8a909e;
+      --arrow-line: #e4e7ef;
+    }
+    [data-theme="ara"] {
+      --bg: #f5f4ee;
+      --surface: #ffffff;
+      --border: #e8e5db;
+      --text: #1d1f23;
+      --muted: #6f736d;
+      --accent: #14161a;
+      --blue: #c7b278;
+      --green: #0b875b;
+      --red: #d92d20;
+      --gold: #c7b278;
+      --hover: #efede5;
+      --active: #f2efe4;
+      --wl-bg: #ffffff;
+      --wl-row-bg: #faf9f5;
+      --fib-line: #8c919e;
+      --arrow-line: #2f3136;
+    }
+    [data-theme="ara"] header {
+      background: #faf8f2;
+      border-bottom: 1px solid #e8e4d9;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+    [data-theme="ara"] header .tf-pills {
+      background: #ffffff;
+      border: 1px solid #e6e2d6;
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    [data-theme="ara"] header .seg-btn {
+      border-radius: 999px;
+      color: #4f4c45;
+      font-weight: 600;
+      padding: 5px 12px;
+    }
+    [data-theme="ara"] header .seg-btn.active {
+      background: #14161a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    [data-theme="ara"] header .pill-btn {
+      background: #ffffff;
+      border: 1px solid #e6e2d6;
+      border-radius: 999px;
+      color: #1d1f23;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    [data-theme="ara"] header .pill-btn:hover {
+      background: #f3f0e7;
+    }
+    [data-theme="ara"] header .pill-btn.solid {
+      background: #14161a;
+      border-color: #14161a;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    [data-theme="ara"] header #btn-adx {
+      color: #1d1f23;
+    }
+    [data-theme="ara"] header #pairTitle,
+    [data-theme="ara"] header .pair-badge {
+      background: #ffffff;
+      border: 1px solid #e6e2d6;
+      border-radius: 999px;
+      padding: 5px 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    [data-theme="ara"] .scanner-card {
+      background: #ffffff;
+      border: 1px solid #e8e4d9;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    [data-theme="ara"] .scanner-card .side-title > span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #5c5951;
+    }
+    [data-theme="ara"] .scanner-card .side-title > span:first-child::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #b59142;
+      display: inline-block;
+    }
+    [data-theme="ara"] .scanner-card .tab-btn {
+      background: #ffffff;
+      border: 1px solid #e6e2d6;
+      color: #1d1f23;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    [data-theme="ara"] .scanner-card .tab-btn.active {
+      background: linear-gradient(180deg, #bd9846 0%, #9b782e 100%);
+      border-color: #9b782e;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(155, 120, 46, 0.30);
+    }
+    [data-theme="ara"] .scanner-card .tab-btn.star-tab {
+      color: #e23645;
+    }
+    [data-theme="ara"] .scanner-card .search-box {
+      background: #f9f7f1;
+      border: 1px solid #e6e2d6;
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+    [data-theme="ara"] .scanner-card .wl-sec-head {
+      color: #7c786e;
+      border-bottom: 1px solid #eeebe2;
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      padding: 10px 4px 5px;
+    }
+    [data-theme="ara"] .scanner-card .wl-row {
+      background: #ffffff;
+      border: 1px solid #f0ede4;
+      border-radius: 10px;
+      margin-top: 5px;
+      padding: 8px 10px;
+    }
+    [data-theme="ara"] .scanner-card .wl-row:hover {
+      background: #faf8f2;
+      border-color: #e4dfcf;
+    }
+    [data-theme="ara"] .scanner-card .wl-row.selected {
+      background: #fbf6e9;
+      border: 1px solid #e2cf9c;
+      box-shadow: 0 1px 4px rgba(155, 120, 46, 0.10);
+    }
+    [data-theme="ara"] .scanner-card .wl-row.selected .flag-btn:not(.flagged) {
+      color: #a98534;
+      opacity: 1;
+    }
+    [data-theme="ara"] .scanner-card .pill.tf {
+      background: #ffffff;
+      border: 1px solid #e4e0d4;
+      border-radius: 999px;
+      color: #4a4842;
+      padding: 2px 9px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
@@ -65,6 +214,8 @@
     }
     header {
       height: 48px;
+      background: transparent;
+      border-bottom: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -81,9 +232,6 @@
       background: var(--surface);
       border: 1px solid var(--border);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
     .tf-pills {
       display: inline-flex;
@@ -108,33 +256,40 @@
       background: var(--accent);
       color: var(--surface);
     }
-    button.pill-btn {
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+      padding: 0 4px;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    button.pill-btn, a.pill-btn {
       font-family: inherit;
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    button.pill-btn:hover { background: var(--hover); }
+    button.pill-btn:hover, a.pill-btn:hover { background: var(--hover); }
     button.pill-btn.solid {
       background: var(--accent);
       color: var(--surface);
       border-color: var(--accent);
     }
-    button.pill-btn.active-pill {
-      background: var(--accent);
-      color: var(--surface);
-      border-color: var(--accent);
-    }
-    button.pill-btn:disabled { opacity: 0.6; cursor: wait; }
+    button.pill-btn.solid:disabled { opacity: 0.6; cursor: wait; }
 
     .workspace {
       flex: 1;
@@ -148,21 +303,733 @@
       grid-template-columns: 1fr 0px;
       gap: 0;
     }
-    .workspace.sidebar-collapsed .sidebar { display: none; }
-
     .chart-card {
       position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
       min-width: 0;
       min-height: 0;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
     }
     .chart-card.drawing { cursor: crosshair; }
+    #chart { width: 100%; height: 100%; }
+    #overlay { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+
+    /* Footer Drawing Toolbar */
+    .tool-footer {
+      padding: 0 8px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .news-pill-bottom {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid #d5dbd8;
+      border-radius: 999px;
+      padding: 4px 8px 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      white-space: nowrap;
+    }
+    .news-dot { width: 8px; height: 8px; border-radius: 50%; background: #b91c1c; flex-shrink: 0; }
+    .news-time-soft {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .limit-pill-bottom {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 312px;
+      max-width: 100%;
+      box-sizing: border-box;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 6px 5px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      white-space: nowrap;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .limit-pill-bottom .btn-limit {
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      background: var(--hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .limit-pill-bottom .btn-limit:hover:not(:disabled) {
+      background: var(--border);
+    }
+    .limit-pill-bottom .btn-limit.placed {
+      background: rgba(199, 178, 120, 0.22);
+      color: #8f6d1b;
+      border-color: rgba(199, 178, 120, 0.55);
+    }
+    .news-pill-alert {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 14;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 999px;
+      padding: 4px 8px 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #b91c1c;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.12);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .news-time-solid {
+      background: #b91c1c;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .agg-popup {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+    }
+    .agg-close {
+      background: none;
+      border: none;
+      color: #92400e;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .fav-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      user-select: none;
+    }
+    .fav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fav-btn:hover { background: var(--hover); }
+    .fav-btn.active { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+    #magnetBtn.active { background: rgba(199, 178, 120, 0.22); border-color: rgba(199, 178, 120, 0.55); color: #a17d22; }
+    .fav-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .fav-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+
+    .draw-hint {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      z-index: 12;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .text-pop {
+      position: absolute;
+      z-index: 22;
+      background: var(--surface);
+      border: 1px solid var(--blue);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+    .text-pop input {
+      width: 160px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    /* Right Panel: 2 clean stacked cards */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      width: 312px;
+      overflow: hidden;
+    }
+    .workspace.sidebar-collapsed aside { width: 0; }
+    .side-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .side-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .decision-card {
+      padding: 10px 12px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .decision-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .decision-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 6px;
+    }
+    .btn-acc { background: rgba(11, 135, 91, 0.12); color: var(--green); border: 1px solid rgba(11, 135, 91, 0.3); padding: 7px 4px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-rej { background: rgba(217, 45, 32, 0.1); color: var(--red); border: 1px solid rgba(217, 45, 32, 0.3); padding: 7px 4px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-limit { background: rgba(41, 98, 255, 0.12); color: var(--blue); border: 1px solid rgba(41, 98, 255, 0.3); padding: 7px 4px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-limit.placed { background: rgba(199, 178, 120, 0.22); color: #a17d22; border-color: rgba(199, 178, 120, 0.55); }
+    .btn-acc:disabled, .btn-rej:disabled, .btn-limit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .pos-size-card {
+      padding: 10px 12px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .pos-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pos-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pos-fib-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(41, 98, 255, 0.1);
+      color: var(--blue);
+    }
+    .pos-gear-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 5px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .pos-gear-btn:hover { background: var(--hover); color: var(--text); }
+    .lot-main {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 2px 0;
+    }
+    .lot-big {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.05;
+    }
+    .lot-unit {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .pos-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .pos-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .pos-box-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .pos-box-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pos-settings {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .pos-settings[hidden] { display: none; }
+    .pos-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .scanner-card {
+      flex: 1;
+      min-height: 0;
+      padding: 10px;
+      background: var(--wl-bg);
+    }
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+    }
+    .tab-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .tab-btn:hover { border-color: var(--muted); }
+    .tab-btn.active { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+    .tab-btn.star-tab { color: #ff4d4f; }
+    .tab-btn.star-tab.active { background: rgba(255, 77, 79, 0.14); color: #ff4d4f; border-color: #ff4d4f; }
+    .wl-sec-head {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 7px 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .flag-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--muted);
+      opacity: 0.35;
+      display: inline-flex;
+      align-items: center;
+      transition: opacity 0.12s, color 0.12s;
+    }
+    .wl-row:hover .flag-btn { opacity: 0.85; }
+    .flag-btn.flagged { color: #f23645; opacity: 1; }
+    .search-row { display: flex; gap: 5px; }
+    .search-box {
+      flex: 1;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11.5px;
+    }
+    .clear-stars-btn {
+      border: 1px solid var(--red);
+      background: rgba(217, 45, 32, 0.08);
+      color: var(--red);
+      padding: 4px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .list-scroll { flex: 1; overflow-y: auto; }
+    .wl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      border-radius: 6px;
+    }
+    .wl-row:hover { background: var(--hover); }
+    .wl-row.selected { background: var(--active); }
+    .wl-left { display: flex; align-items: center; gap: 6px; }
+    .wl-right { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .pill {
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .pill.buy { background: rgba(11, 135, 91, 0.14); color: var(--green); }
+    .pill.sell { background: rgba(217, 45, 32, 0.14); color: var(--red); }
+    .pill.tf { background: var(--surface); border: 1px solid var(--border); color: var(--muted); min-width: 34px; text-align: center; }
+
+    .settings-pop {
+      position: absolute;
+      top: 48px;
+      right: 12px;
+      z-index: 30;
+      width: 245px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12px;
+    }
+    .set-row { display: flex; justify-content: space-between; align-items: center; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(460px, 92vw);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ctx-menu {
+      position: fixed;
+      z-index: 60;
+      min-width: 190px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ctx-menu[hidden] { display: none; }
+    .ctx-item {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ctx-item:hover { background: var(--hover); }
+    .ctx-item.danger { color: var(--red); }
+    .modal textarea {
+      width: 100%;
+      min-height: 96px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .mob-nav { display: none; }
+
+    @media (max-width: 768px) {
+      body { height: 100dvh; overflow: hidden; }
+      header { height: auto; flex-wrap: wrap; padding: 6px 8px 2px; gap: 5px; }
+      .h-left, .h-right { gap: 5px; flex-wrap: wrap; }
+      .h-left { flex: 1; }
+      .pair-chip { font-size: 12px; padding: 4px 9px; }
+      .seg-btn { padding: 3px 7px; font-size: 10.5px; }
+      button.pill-btn, a.pill-btn { padding: 4px 9px; font-size: 10.5px; }
+      #btn-sidebar { display: none; }
+      .workspace, .workspace.sidebar-collapsed {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        padding: 6px 8px;
+        gap: 0;
+      }
+      .chart-card { flex: 1; min-height: 0; width: 100%; height: 100%; }
+      aside, .workspace.sidebar-collapsed aside { display: none; width: 100%; height: 100%; min-height: 0; }
+      body[data-mob-view="watchlist"] .chart-card { display: none; }
+      body[data-mob-view="watchlist"] aside { display: flex; }
+      .scanner-card { flex: 1; min-height: 0; max-height: none; }
+      .wl-row { padding: 10px 8px; font-size: 13px; }
+      .btn-limit { padding: 10px; font-size: 13px; }
+      .limit-pill-bottom { width: 100%; }
+      .tool-footer { display: none; padding: 0 8px 6px; flex-wrap: wrap; gap: 6px; }
+      body[data-mob-tools="1"] .tool-footer { display: flex; }
+      .fav-bar { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .fav-btn { width: 32px; height: 32px; flex-shrink: 0; }
+      .settings-pop { width: calc(100vw - 20px); left: 10px; right: 10px; top: 82px; }
+      .agg-popup { white-space: normal; max-width: calc(100vw - 32px); text-align: center; font-size: 11px; }
+      .mob-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+        flex-shrink: 0;
+      }
+      .mob-nav-btn {
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px 2px;
+        cursor: pointer;
+      }
+      .mob-nav-btn.active { color: var(--accent); }
+      .mob-nav-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .mob-pair-wheel {
+        display: inline-block;
+        height: 36px;
+        min-width: 82px;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 4px 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+      .mob-pair-wheel::-webkit-scrollbar { display: none; }
+      #activePairLabel { display: none; }
+      .mob-wheel-item {
+        height: 28px;
+        line-height: 28px;
+        scroll-snap-align: center;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--muted);
+        opacity: 0.45;
+        cursor: pointer;
+        user-select: none;
+      }
+      .mob-wheel-item.active {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text);
+        opacity: 1;
+      }
+    }
+    @media (min-width: 769px) {
+      .mob-pair-wheel { display: none; }
+    }
+
+    /* Minimalistic Left Feedback Toggle Bar */
+    .fb-toggle-btn {
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      width: 24px;
+      height: 52px;
+      border-radius: 0 10px 10px 0;
+      border: 1px solid var(--border);
+      border-left: none;
+      background: var(--surface);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+      transition: background 0.15s, color 0.15s;
+    }
+    .fb-toggle-btn:hover { background: var(--hover); color: var(--text); }
+    .fb-drawer {
+      position: fixed;
+      left: 0;
+      top: 48px;
+      bottom: 8px;
+      width: 292px;
+      max-width: calc(100vw - 16px);
+      z-index: 65;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .fb-drawer[hidden], .fb-drawer [hidden] { display: none !important; }
+    .fb-note { color: var(--muted); font-size: 10.5px; }
+    .fb-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .fb-nav { display: flex; flex-direction: column; gap: 7px; }
+    .fb-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .fb-nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .fb-nav-btn:hover { background: var(--hover); }
+    .fb-nav-btn.active { background: #0d0f12; color: #ffffff; border-color: #0d0f12; }
+    [data-theme="dark"] .fb-nav-btn.active { background: #f2f4f8; color: #0d0f12; border-color: #f2f4f8; }
+
+    /* Stock chart layers and review controls */
+    .chart-card { display:flex; flex-direction:column; }
+    .pill-btn.active-pill { background:var(--active); color:var(--accent); }
+    #draw-canvas { touch-action:none; }
+    .settings-pop { max-height:calc(100dvh - 98px); overflow:auto; }
+    .wl-left { min-width:0; }
+    .wl-sym { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; }
+    .wl-right { flex-shrink:0; }
+    .fav-bar { overflow-x:auto; }
+    .fav-btn,.fav-sep { flex-shrink:0; }
+    .decision-row { flex:1; }
+    .decision-row button { border-radius:999px; }
+    .sidebar { overflow-y:auto; }
+    .scanner-card { min-height:160px; }
+    .pos-size-card .wl-card-top { gap:4px; flex-wrap:wrap; }
+    .pos-size-card .wl-card-top > div { flex-wrap:wrap; }
+    .pos-settings label { display:flex; align-items:center; gap:8px; }
+    .fb-drawer { z-index:80; }
+    @media(max-width:768px) {
+      .h-left,.h-right { flex:auto; justify-content:space-between; }
+      .h-right { width:100%; }
+      .fb-drawer { display:flex; height:auto; }
+      body[data-mob-view="watchlist"] .workspace.sidebar-collapsed aside { width:100%; display:flex; }
+      #adx-pane { max-height:20dvh; }
+    }
     #chart-wrap {
       position: relative;
       flex: 1;
@@ -259,77 +1126,6 @@
     }
     .adx-hide-btn:hover { color: var(--text); }
 
-    /* Watchlist Sidebar */
-    .sidebar {
-      background: var(--wl-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    }
-    .wl-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px 6px;
-      flex-shrink: 0;
-    }
-    .wl-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-    .wl-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .wl-filters {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 2px 12px 8px;
-      flex-shrink: 0;
-    }
-    .wl-circle {
-      height: 26px;
-      min-width: 26px;
-      padding: 0 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .wl-circle.active {
-      background: var(--accent);
-      color: var(--surface);
-      border-color: var(--accent);
-    }
-    .wl-search-wrap { padding: 0 10px 8px; flex-shrink: 0; }
-    .wl-search {
-      width: 100%;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--wl-row-bg);
-      color: var(--text);
-      font-size: 11.5px;
-      outline: none;
-    }
-    .wl-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 0 8px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
     .wl-group-hdr {
       font-size: 10px;
       font-weight: 700;
@@ -337,43 +1133,9 @@
       color: var(--muted);
       padding: 6px 4px 2px;
     }
-    .wl-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: var(--wl-row-bg);
-      border: 1px solid transparent;
-      cursor: pointer;
-      gap: 6px;
-    }
-    .wl-row:hover { background: var(--hover); }
-    .wl-row.active {
-      background: var(--active);
-      border-color: color-mix(in srgb, var(--blue) 45%, transparent);
-    }
-    .wl-row.pinned { border-left: 2.5px solid #f59e0b; }
-    .wl-row-l {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
     .wl-flag { font-size: 11px; color: var(--muted); flex-shrink: 0; }
     .wl-flag.bull { color: var(--green); }
     .wl-flag.bear { color: var(--red); }
-    .wl-sym { font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .wl-row-r { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .wl-tf {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
     .wl-sig {
       font-size: 9.5px;
       font-weight: 700;
@@ -393,16 +1155,6 @@
     }
     .star-btn.starred { color: #f59e0b; }
 
-    /* Bottom Action Card in Sidebar (matches screenshot's Place Limit card) */
-    .wl-bottom-card {
-      border-top: 1px solid var(--border);
-      padding: 10px;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-    }
     .wl-card-top {
       display: flex;
       align-items: center;
@@ -438,113 +1190,9 @@
       border-color: #d97706;
       color: #14171f;
     }
-
-    /* Footer Drawing Toolbar (matches screenshot bottom-left bar) */
-    .tool-footer {
-      padding: 0 10px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .draw-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px 5px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-    }
-    .tool-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      width: 28px;
-      height: 26px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .tool-btn:hover { background: var(--hover); color: var(--text); }
-    .tool-btn.active { background: var(--accent); color: var(--surface); }
-    .tool-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; }
-    .footer-status {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
     .empty-msg { text-align: center; color: var(--muted); font-size: 11.5px; padding: 24px 10px; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
-
-    .settings-pop {
-      position: fixed;
-      top: 52px;
-      right: 12px;
-      z-index: 30;
-      width: 230px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 11.5px;
-    }
-    .set-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-weight: 600;
-    }
-    .set-row input[type="color"] {
-      width: 32px;
-      height: 22px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-    .set-row select {
-      padding: 3px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--wl-row-bg);
-      color: var(--text);
-      font-size: 11px;
-    }
-    .text-pop {
-      position: absolute;
-      z-index: 25;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
-      display: flex;
-      gap: 4px;
-    }
-    .text-pop input {
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 3px 6px;
-      font-size: 11.5px;
-      background: var(--wl-row-bg);
-      color: var(--text);
-      outline: none;
-      width: 130px;
-    }
-
     /* Decision buttons matching Forex Terminal */
     .decision-row {
       display: grid;
@@ -667,18 +1315,212 @@
       .journal-grid { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 920px) {
-      .workspace { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
+    .fc-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 20, 28, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
     }
+    .fc-backdrop[hidden] { display: none; }
+    .fc-modal {
+      width: min(1140px, 96vw);
+      max-height: 92vh;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .fc-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .fc-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    :root {
+      --purple: #9333ea;
+      --purple-bg: rgba(147, 51, 234, 0.14);
+      --purple-border: rgba(147, 51, 234, 0.72);
+    }
+    [data-theme="dark"] {
+      --purple-bg: rgba(168, 85, 247, 0.18);
+      --purple-border: rgba(192, 132, 252, 0.8);
+    }
+    .mob-pair-wheel { max-width:120px; overflow-x:hidden; }
+    .mob-wheel-item { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .fc-backdrop { padding:8px; }
+    #fibLevelsList input { min-width:0; }
+    @media(max-width:768px) {
+      .pair-chip { display:none; }
+      .mob-pair-wheel { width:clamp(82px, 29vw, 120px); }
+    }
+    .fb-stat-lbl { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .fc-add-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+    .fc-add-form[hidden] { display: none; }
+    .fc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 960px) { .fc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc-add-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .fc-grid { grid-template-columns: 1fr; } .fc-add-form { grid-template-columns: 1fr; } }
+    .fc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .fc-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+    .fc-img-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .fc-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .fc-r-pos { color: var(--green); font-weight: 700; }
+    .fc-r-neg { color: var(--red); font-weight: 700; }
+    .fc-r-be { color: var(--muted); font-weight: 700; }
+    .fc-month-strip {
+      display: grid;
+      grid-template-columns: 44px repeat(12, minmax(56px, 1fr));
+      gap: 6px;
+      align-items: end;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .fc-m-cell {
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      background: #f6f4ee;
+      border-radius: 9px;
+      padding: 9px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6b685f;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+    }
+    .fc-m-cell:hover { transform: translateY(-1px); background: #efeadd; }
+    .fc-m-cell.pos { background: rgba(184, 148, 68, 0.18); border-color: rgba(184, 148, 68, 0.35); color: #8a6a22; }
+    .fc-m-cell.neg { background: rgba(217, 45, 32, 0.09); border-color: rgba(217, 45, 32, 0.25); color: var(--red); }
+    .fc-m-cell.active {
+      background: linear-gradient(180deg, #bd9846 0%, #9b782e 100%);
+      border-color: #9b782e;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(155, 120, 46, 0.32);
+      outline: none;
+    }
+    .fc-m-lbl { font-size: 9.5px; font-weight: 600; color: var(--muted); text-align: center; margin-bottom: 4px; }
+    .fc-m-lbl.active { color: #a88435; font-weight: 700; }
+    [data-theme="dark"] .fc-m-cell { background: #1e2330; border-color: #2b3242; color: #9aa3b2; }
+    [data-theme="dark"] .fc-m-cell.pos { background: rgba(184, 148, 68, 0.22); color: #f2d98d; }
+    [data-theme="dark"] .fc-m-cell.active { background: linear-gradient(180deg, #bd9846 0%, #9b782e 100%); color: #ffffff; }
+    .fc-month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      margin-top: 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .fc-cal-wrap { position: relative; }
+    .fc-cal-pop {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 120;
+      width: 244px;
+      background: #ffffff;
+      color: #1f2328;
+      border: 1px solid #dadce0;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      padding: 12px 12px 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .fc-cal-pop[hidden] { display: none; }
+    .fc-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .fc-cal-title { font-size: 13px; font-weight: 600; color: #202124; }
+    .fc-cal-nav { border: none; background: none; color: #5f6368; font-size: 15px; cursor: pointer; padding: 2px 7px; border-radius: 50%; }
+    .fc-cal-nav:hover { background: #f1f3f4; color: #202124; }
+    .fc-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+    .fc-cal-dow { font-size: 10.5px; font-weight: 600; color: #3c4043; padding-bottom: 6px; }
+    .fc-cal-day {
+      width: 30px; height: 30px; margin: 0 auto;
+      border: none; background: none; border-radius: 50%;
+      font-size: 11.5px; font-weight: 500; color: #202124;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .fc-cal-day:hover { background: #f1f3f4; }
+    .fc-cal-day.muted { color: #9aa0a6; }
+    .fc-cal-day.selected { background: #1a73e8; color: #ffffff; font-weight: 600; }
+    .fc-cal-today { border: none; background: none; color: #1a73e8; font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px 4px 0; }
+    .fc-cal-today:hover { text-decoration: underline; }
+
+    #stockCardsModal .fc-topbar > div { flex-wrap:wrap; }
+    #stockCardsModal .fc-cal-pop { max-width:80vw; }
   </style>
 </head>
-<body data-theme="light">
+<body data-theme="emerald">
   <header>
     <div class="h-left">
       <div class="pair-chip">
         <span id="hdr-sym">INFY</span>
         <span id="hdr-price" style="font-variant-numeric:tabular-nums; color:var(--muted); font-weight:600;">—</span>
       </div>
+      <div class="mob-pair-wheel" id="mobPairWheel" aria-label="Scroll to change stock"></div>
       <div class="tf-pills" id="tf-pills">
         <button class="seg-btn" data-tf="15m">15m</button>
         <button class="seg-btn" data-tf="30m">30m</button>
@@ -689,13 +1531,10 @@
     </div>
     <div class="h-right">
       <button class="pill-btn solid" id="btn-scan">Scan</button>
-      <button class="pill-btn" id="btn-journal" title="Review Journal">Journal</button>
-      <button class="pill-btn" id="btn-alerts" title="Price Alerts">🔔</button>
       <button class="pill-btn" id="btn-reset">Reset</button>
       <button class="pill-btn" id="btn-screenshot" title="Copy Screenshot (Ctrl+Shift+S)" aria-label="Copy Screenshot">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       </button>
-      <button class="pill-btn" id="btn-settings" title="Customize">⚙</button>
       <button class="pill-btn" id="btn-sidebar" title="Minimize Watchlist">◫</button>
     </div>
   </header>
@@ -705,24 +1544,32 @@
       <strong>Customize</strong>
       <button class="pill-btn" id="settingsCloseBtn" type="button" title="Close" style="padding:2px 8px;font-size:12px">×</button>
     </div>
+    <div class="set-row" style="padding:6px 0;border-bottom:1px dashed var(--border);margin-bottom:4px">
+      <span><strong>ARA Chart</strong></span>
+      <button class="pill-btn solid" id="araChartToggleBtn" type="button" style="padding:4px 10px;font-size:11px">Switch to ARA Chart</button>
+    </div>
     <div class="set-row">
       <span>Theme</span>
-      <select id="themeSelect">
+      <select id="themeSelect" class="pill-btn" style="padding:4px 8px">
         <option value="emerald">Emerald (Reference)</option>
         <option value="light">Warm (Present)</option>
+        <option value="ara">ARA Chart</option>
         <option value="dark">Dark Mode</option>
       </select>
     </div>
-    <div class="set-row">
-      <span>Bullish Candle</span>
-      <input type="color" id="bullColor" value="#2962ff" />
-    </div>
-    <div class="set-row">
-      <span>Bearish Candle</span>
-      <input type="color" id="bearColor" value="#14171f" />
-    </div>
+    <div class="set-row"><span>Bullish Candle</span><input type="color" id="bullColor" value="#2962ff" /></div>
+    <div class="set-row"><span>Bearish Candle</span><input type="color" id="bearColor" value="#000000" /></div>
+    <div class="set-row"><span>Fib Lines (0 / 1)</span><input type="color" id="fibColor" value="#8c919e" /></div>
+    <div class="set-row"><span>Fib Entry (0.75/0.81)</span><input type="color" id="fibEntryColor" value="#c7b278" /></div>
+    <div class="set-row"><span>Position TP Zone</span><input type="color" id="posTpColor" value="#9aa3b2" /></div>
+    <div class="set-row"><span>Position SL Zone</span><input type="color" id="posSlColor" value="#2962ff" /></div>
+    <button class="pill-btn" id="editFib" disabled>Edit latest Fib</button>
     <div class="set-row"><label for="autoOverlayChk">Strategy Markings</label><input type="checkbox" id="autoOverlayChk" checked /></div>
     <div class="set-row"><label for="gridChk">Grid Lines</label><input type="checkbox" id="gridChk" /></div>
+    <div class="set-row" style="padding-top:6px;border-top:1px dashed var(--border);margin-top:4px">
+      <span id="saveThemeDefStatus" style="font-size:10.5px;color:var(--muted)">Saved per layout</span>
+      <button class="pill-btn solid" id="saveThemeDefaultBtn" type="button" style="padding:4px 10px;font-size:11px">Save Default</button>
+    </div>
     <div class="set-row" style="gap:6px;">
       <button class="pill-btn" id="preset-blue-black" style="flex:1; justify-content:center;">Blue/Black</button>
       <button class="pill-btn" id="preset-green-red" style="flex:1; justify-content:center;">Green/Red</button>
@@ -754,23 +1601,50 @@
     </section>
 
     <aside class="sidebar">
-      <div class="wl-header">
-        <span class="wl-title">WATCHLIST</span>
-        <span class="wl-time" id="scan-meta">—</span>
-      </div>
-      <div class="wl-filters">
-        <button class="wl-circle" data-tab="interested" title="Interested (Pinned)">★</button>
-        <button class="wl-circle active" data-tab="setups" title="Scanned Setups">S</button>
-        <button class="wl-circle" data-tab="entries" title="Phase 2 Entry Signals">E</button>
-        <button class="wl-circle" data-tab="all" title="All Nifty 50">All</button>
-      </div>
-      <div class="wl-search-wrap">
-        <input type="text" class="wl-search" id="stock-search" placeholder="Search... (Space = Next)" />
-      </div>
-      <div class="wl-list" id="sidebar-list">
-        <div class="empty-msg">Loading Nifty 50...</div>
-      </div>
-      <div class="wl-bottom-card">
+      <section class="side-card scanner-card">
+        <div class="side-title">
+          <span>Watchlist</span>
+          <span id="scan-meta">—</span>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn star-tab" data-tab="interested" title="Flagged">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18l-5 7 5 7H3V5z"/></svg>
+          </button>
+          <button class="tab-btn active" data-tab="setups" title="Scanned Setups">S</button>
+        <button class="tab-btn" data-tab="entries" title="Phase 2 Entry Signals">E</button>
+          <button class="tab-btn" data-tab="all" title="All Nifty 50">All</button>
+        </div>
+        <div class="search-row">
+          <input class="search-box" id="stock-search" type="search" placeholder="Search... (Space = Next)" />
+        </div>
+        <div class="list-scroll" id="sidebar-list"></div>
+      </section>
+      <section class="side-card pos-size-card" id="posSizeCard">
+        <div class="pos-header">
+          <span class="pos-title">POSITION SIZE <span class="pos-fib-tag" id="posFibTag">1h</span></span>
+          <span style="display:flex;align-items:center;gap:4px">
+            <span class="pill" id="posDirPill" hidden>—</span>
+            <button class="pos-gear-btn" id="lotGearBtn" title="Risk Settings">⚙</button>
+          </span>
+        </div>
+        <div class="lot-main">
+          <span class="lot-big" id="lotSizeVal">—</span>
+          <span class="lot-unit">SHARES</span>
+        </div>
+        <div class="pos-boxes">
+          <div class="pos-box">
+            <div class="pos-box-lbl">STOP</div>
+            <div class="pos-box-val" id="posStopVal">—</div>
+          </div>
+          <div class="pos-box">
+            <div class="pos-box-lbl">RISK</div>
+            <div class="pos-box-val" id="posRiskVal">—</div>
+          </div>
+        </div>
+        <div class="pos-settings" id="lotSettingsRow" hidden>
+
+          <label>Risk (₹) <input class="pos-input" id="riskAmountInput" type="number" min="0.01" step="any" placeholder="Amount"></label>
+        </div>
         <div class="wl-card-top">
           <div style="display:flex; align-items:center; gap:6px;">
             <span id="bot-sym">INFY</span>
@@ -779,33 +1653,82 @@
           </div>
           <span id="bot-price" style="font-variant-numeric:tabular-nums;">—</span>
         </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="tool-footer">
+    <div class="fav-bar" id="favBar">
+      <button class="fav-btn active" data-tool="cursor" title="Move (Esc)"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-6 2-3 6z"/></svg></button>
+      <div class="fav-sep"></div>
+      <button class="fav-btn" data-tool="trend" title="Trendline"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5L17.5 6.5"/></svg></button>
+      <button class="fav-btn" data-tool="hray" title="Horizontal Ray"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><path d="M7 12h14"/></svg></button>
+      <button class="fav-btn" data-tool="rect" title="Rectangle"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+      <button class="fav-btn" data-tool="long" title="Long Position"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 18h16"/><text x="9" y="15" font-size="9" stroke="none" fill="currentColor">L</text></svg></button>
+      <button class="fav-btn" data-tool="short" title="Short Position"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 18h16"/><text x="9" y="15" font-size="9" stroke="none" fill="currentColor">S</text></svg></button>
+      <button class="fav-btn" data-tool="path" title="Path"><svg viewBox="0 0 24 24"><circle cx="4" cy="17" r="1.5"/><circle cx="10" cy="9" r="1.5"/><circle cx="15" cy="14" r="1.5"/><path d="M5 16l4-6 5 4 5-7"/></svg></button>
+      <button class="fav-btn" data-tool="text" title="Text"><svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13"/></svg></button>
+      <button class="fav-btn" data-tool="fib" title="Fib Retracement"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+      <div class="fav-sep"></div>
+      <button class="fav-btn" id="magnetBtn" title="Magnet (OHLC Snap)"><svg viewBox="0 0 24 24"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M6 8h3M15 8h3"/></svg></button>
+      <button class="fav-btn" id="draw-undo" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-2"/></svg></button>
+      <button class="fav-btn" id="draw-clear" title="Clear Drawings"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+    </div>
+    <div class="limit-pill-bottom" id="setupCardBody">
         <div class="decision-row">
           <button class="btn-acc" id="btn-accept">Accept</button>
           <button class="btn-rej" id="btn-reject">Reject</button>
           <button class="btn-interested" id="btn-interested">☆ Interested</button>
         </div>
       </div>
-    </aside>
-  </main>
-
-  <footer class="tool-footer">
-    <div class="draw-bar">
-      <button class="tool-btn active" data-tool="cursor" title="Cursor">➤</button>
-      <button class="tool-btn" data-tool="trend" title="Trendline">╱</button>
-      <button class="tool-btn" data-tool="hray" title="Horizontal Line">─</button>
-      <button class="tool-btn" data-tool="rect" title="Rectangle">▭</button>
-      <button class="tool-btn" data-tool="long" title="Long Position">▲</button>
-      <button class="tool-btn" data-tool="short" title="Short Position">▼</button>
-      <button class="tool-btn" data-tool="path" title="Path">∿</button>
-      <button class="tool-btn" data-tool="text" title="Text">T</button>
-      <button class="tool-btn" data-tool="fib" title="Fib Retracement">≡</button>
-      <div class="tool-sep"></div>
-      <button class="tool-btn" id="magnetBtn" title="Magnet Snap">🧲</button>
-      <button class="tool-btn" id="draw-undo" title="Undo">↩</button>
-      <button class="tool-btn" id="draw-clear" title="Clear Drawings">🗑</button>
-    </div>
   </footer>
+  <nav class="mob-nav" aria-label="Mobile Navigation">
+    <button class="mob-nav-btn active" id="mobChartBtn">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+      <span>Chart</span>
+    </button>
+    <button class="mob-nav-btn" id="mobWatchlistBtn">
+      <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>Watchlist</span>
+    </button>
+    <button class="mob-nav-btn" id="mobToolsBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Tools</span>
+    </button>
+    <button class="mob-nav-btn" id="mobPinBtn">
+      <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span id="mobPinLabel">Pin</span>
+    </button>
+  </nav>
 
+  <button class="fb-toggle-btn" id="fbToggleBtn" title="Terminal menu" aria-label="Terminal menu">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+  <aside class="fb-drawer" id="fbDrawer" hidden>
+    <div class="fb-head">
+      <span>Menu</span>
+      <button class="pill-btn" id="fbCloseBtn" style="padding:2px 7px;font-size:11px">×</button>
+    </div>
+
+    <nav class="fb-nav" aria-label="Terminal menu">
+      <button class="fb-nav-btn" id="openJournalBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+        <span>Chart Journal</span>
+      </button>
+      <button class="fb-nav-btn" id="btn-journal" type="button">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+        <span>Decision Journal</span>
+      </button>
+      <button class="fb-nav-btn" id="btn-alerts" type="button">
+        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+      </button>
+      <button class="fb-nav-btn" id="btn-settings" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Customize</span>
+      </button>
+    </nav>
+  </aside>
   <!-- Accept / Reject Reason Modal -->
   <div class="modal-backdrop" id="decisionModal" hidden>
     <div class="modal">
@@ -897,8 +1820,8 @@
       drawTool: "cursor",
       magnet: false,
       bullColor: "#2962ff",
-      bearColor: "#14171f",
-      theme: "light",
+      bearColor: "#000000",
+      theme: "emerald",
       showGrid: false,
       autoOverlay: true,
       drawingsByKey: {},
@@ -1029,12 +1952,13 @@
 
     function applyTheme(theme) {
       state.theme = theme;
-      document.body.setAttribute("data-theme", theme);
+      document.documentElement.setAttribute("data-theme", theme);
+      document.body.dataset.theme = theme;
       const dark = theme === "dark";
       const bg = dark ? "#161a23" : "#ffffff";
       const txt = dark ? "#e4e7ef" : "#14171f";
-      const grid = state.showGrid ? (dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)") : "transparent";
-      const border = dark ? "#252a36" : "#e7e5dd";
+      const grid = state.showGrid ? (dark ? "#222733" : "#f2f4f8") : "transparent";
+      const border = dark ? "#252a36" : "#e6e8ee";
 
       chart.applyOptions({
         layout: { background: { color: bg }, textColor: txt },
@@ -1135,6 +2059,7 @@
     function renderDrawings() {
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       const list = [...getUserDrawings()];
+      document.getElementById("editFib").disabled = !list.some(d => d.type === "fib");
       if (state.draft) list.push(state.draft);
       const dark = state.theme === "dark";
 
@@ -1162,11 +2087,13 @@
           const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x);
           const span = Math.max(40, x2 - x1);
           const diff = d.p2 - d.p1;
-          for (const lvl of [0, 0.5, 0.618, 0.75, 0.81, 1]) {
+          for (const level of d.levels || getDefaultFibLevels()) {
+            if (level.enabled === false) continue;
+            const lvl = level.r;
             const p = d.p2 - diff * lvl;
             const y = candleSeries.priceToCoordinate(p);
             if (y === null) continue;
-            drawCtx.strokeStyle = (lvl === 0.75 || lvl === 0.81) ? "#c7b278" : "#8c919e";
+            drawCtx.strokeStyle = level.color;
             drawCtx.beginPath();
             drawCtx.moveTo(x1, y);
             drawCtx.lineTo(x1 + span, y);
@@ -1190,9 +2117,9 @@
           const ySl = candleSeries.priceToCoordinate(d.sl);
           if (!a || !b || yTp === null || ySl === null) continue;
           const left = Math.min(a.x, b.x), w = Math.max(36, Math.abs(b.x - a.x));
-          drawCtx.fillStyle = "rgba(11, 135, 91, 0.16)";
+          drawCtx.fillStyle = state.posTpColor + "38";
           drawCtx.fillRect(left, Math.min(a.y, yTp), w, Math.abs(yTp - a.y));
-          drawCtx.fillStyle = "rgba(217, 45, 32, 0.16)";
+          drawCtx.fillStyle = state.posSlColor + "38";
           drawCtx.fillRect(left, Math.min(a.y, ySl), w, Math.abs(ySl - a.y));
           drawCtx.strokeStyle = dark ? "#e4e7ef" : "#14171f";
           drawCtx.beginPath();
@@ -1242,7 +2169,7 @@
       state.drawTool = tool;
       state.draft = null;
       document.getElementById("text-pop").hidden = true;
-      document.querySelectorAll(".draw-bar .tool-btn[data-tool]").forEach((b) => {
+      document.querySelectorAll(".fav-bar .fav-btn[data-tool]").forEach((b) => {
         b.classList.toggle("active", b.dataset.tool === tool);
       });
       document.getElementById("chart-card").classList.toggle("drawing", tool !== "cursor");
@@ -1250,7 +2177,9 @@
       renderDrawings();
     }
 
-    drawCanvas.addEventListener("mousedown", (e) => {
+    drawCanvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      drawCanvas.setPointerCapture(e.pointerId);
       if (state.drawTool === "cursor") return;
       const rect = drawCanvas.getBoundingClientRect();
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -1302,7 +2231,7 @@
       state.draft = { type: state.drawTool, t1: pt.time, p1: pt.price, t2: pt.time, p2: pt.price };
     });
 
-    drawCanvas.addEventListener("mousemove", (e) => {
+    drawCanvas.addEventListener("pointermove", (e) => {
       if (!state.draft) return;
       const rect = drawCanvas.getBoundingClientRect();
       const pt = coordToPoint(e.clientX - rect.left, e.clientY - rect.top);
@@ -1316,7 +2245,7 @@
       renderDrawings();
     });
 
-    drawCanvas.addEventListener("mouseup", () => {
+    drawCanvas.addEventListener("pointerup", () => {
       if (!state.draft || state.draft.type === "path") return;
       const list = getUserDrawings();
       list.push(state.draft);
@@ -1345,6 +2274,11 @@
 
       state.symbol = symbol;
       state.tf = tf;
+      setDrawTool("cursor");
+      state.setup = null;
+      msOverlay.replaceChildren();
+      updateBottomCard(null);
+      byId("btn-accept").disabled = byId("btn-reject").disabled = true;
       document.querySelectorAll("#tf-pills .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.tf === tf));
       renderSidebar();
 
@@ -1364,6 +2298,7 @@
         return;
       }
 
+      byId("btn-accept").disabled = byId("btn-reject").disabled = false;
       state.bars = data.bars;
       state.setup = data.setup || null;
       state.closeByTime = new Map(state.bars.map((b) => [b.time, b.close]));
@@ -1407,6 +2342,7 @@
     }
 
     function updateBottomCard(price) {
+      updatePosition();
       const shortName = state.symbol.replace(/\.NS$/, "");
       document.getElementById("bot-sym").textContent = shortName;
       document.getElementById("bot-tf").textContent = state.tf;
@@ -1498,18 +2434,18 @@
             const iBias = idxSnap?.ema_bias;
             const iDirCls = iBias === "ABOVE_3EMA" ? "bull" : (iBias === "BELOW_3EMA" ? "bear" : "");
             const iRow = document.createElement("div");
-            iRow.className = `wl-row${iSym === state.symbol ? " active" : ""}`;
+            iRow.className = `wl-row${iSym === state.symbol ? " selected" : ""}`;
             iRow.style.borderLeft = "2.5px solid var(--blue)";
             iRow.dataset.symbol = iSym;
             iRow.onclick = () => loadChart(iSym, state.tf);
             iRow.innerHTML = `
-              <div class="wl-row-l">
+              <div class="wl-left">
                 <span class="wl-flag ${iDirCls}">◆</span>
                 <span class="wl-sym">${sec.index_name}</span>
               </div>
-              <div class="wl-row-r">
-                <span class="wl-tf" style="color:var(--blue); border-color:var(--blue);">INDEX</span>
-                <span class="wl-tf">${state.tf}</span>
+              <div class="wl-right">
+                <span class="pill tf" style="color:var(--blue); border-color:var(--blue);">INDEX</span>
+                <span class="pill tf">${state.tf}</span>
               </div>
             `;
             container.appendChild(iRow);
@@ -1521,7 +2457,7 @@
             const s = r.setup;
             const isPinned = state.interested.has(sym);
             const row = document.createElement("div");
-            row.className = `wl-row${sym === state.symbol ? " active" : ""}${isPinned ? " pinned" : ""}`;
+            row.className = `wl-row${sym === state.symbol ? " selected" : ""}${isPinned ? " pinned" : ""}`;
             row.dataset.symbol = sym;
             row.onclick = () => loadChart(sym, state.tf);
             const dirCls = s ? (s.direction === "Bullish" ? "bull" : "bear") : "";
@@ -1529,13 +2465,13 @@
               ? `<span class="wl-sig ${dirCls}">${s.entry_signal === "INSIDE_BAR_BREAK" ? "IB" : s.entry_signal.slice(0, 3)}</span>`
               : "";
             row.innerHTML = `
-              <div class="wl-row-l">
+              <div class="wl-left">
                 <span class="wl-flag ${dirCls}">⚑</span>
                 <span class="wl-sym">${r.display_name}</span>
               </div>
-              <div class="wl-row-r">
+              <div class="wl-right">
                 ${sigBadge}
-                <span class="wl-tf">${s ? s.timeframe : state.tf}</span>
+                <span class="pill tf">${s ? s.timeframe : state.tf}</span>
                 <button class="star-btn${isPinned ? " starred" : ""}" title="Pin Interested">${isPinned ? "★" : "☆"}</button>
               </div>
             `;
@@ -1548,7 +2484,7 @@
         if (!visible.length) {
           container.innerHTML = `<div class="empty-msg">No matching sectors or stocks.</div>`;
         }
-        const activeRow = container.querySelector(".wl-row.active");
+        const activeRow = container.querySelector(".wl-row.selected");
         if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
         return;
       }
@@ -1593,7 +2529,7 @@
 
       state.visibleSymbols = rowsData.map((r) => r.symbol);
       if (!rowsData.length) {
-        container.innerHTML = `<div class="empty-msg">${state.tab === "interested" ? "Click Interested below a chart to pin stocks here." : "No matching stocks."}</div>`;
+        container.innerHTML = `<div class="empty-msg">${state.tab === "interested" ? "Use the star or Pin to save stocks here." : "No matching stocks."}</div>`;
         return;
       }
 
@@ -1618,7 +2554,7 @@
           const s = r.setup;
           const isPinned = state.interested.has(sym);
           const row = document.createElement("div");
-          row.className = `wl-row${sym === state.symbol ? " active" : ""}${isPinned ? " pinned" : ""}`;
+          row.className = `wl-row${sym === state.symbol ? " selected" : ""}${isPinned ? " pinned" : ""}`;
           row.dataset.symbol = sym;
           row.onclick = () => loadChart(sym, state.tf);
 
@@ -1628,13 +2564,13 @@
             : "";
 
           row.innerHTML = `
-            <div class="wl-row-l">
+            <div class="wl-left">
               <span class="wl-flag ${dirCls}">⚑</span>
               <span class="wl-sym">${r.display_name}</span>
             </div>
-            <div class="wl-row-r">
+            <div class="wl-right">
               ${sigBadge}
-              <span class="wl-tf">${s ? s.timeframe : state.tf}</span>
+              <span class="pill tf">${s ? s.timeframe : state.tf}</span>
               <button class="star-btn${isPinned ? " starred" : ""}" title="Pin Interested">${isPinned ? "★" : "☆"}</button>
             </div>
           `;
@@ -1649,7 +2585,7 @@
       appendGroup("ADX > 18", adx18);
       appendGroup(state.tab === "all" ? "NIFTY 50" : "SCANNED", rest);
 
-      const activeRow = container.querySelector(".wl-row.active");
+      const activeRow = container.querySelector(".wl-row.selected");
       if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
     }
 
@@ -1663,6 +2599,7 @@
 
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (document.querySelector(".modal-backdrop:not([hidden]), .fc-backdrop:not([hidden])")) return;
       if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return;
       if (e.code === "Space") {
         e.preventDefault();
@@ -1681,10 +2618,10 @@
     document.querySelectorAll("#tf-pills .seg-btn").forEach((b) => {
       b.onclick = () => loadChart(state.symbol, b.dataset.tf);
     });
-    document.querySelectorAll(".wl-circle").forEach((b) => {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
       b.onclick = () => {
         state.tab = b.dataset.tab;
-        document.querySelectorAll(".wl-circle").forEach((x) => x.classList.toggle("active", x === b));
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
         renderSidebar();
       };
     });
@@ -1751,9 +2688,198 @@
       const pop = document.getElementById("settings-pop");
       if (!pop.hidden && !pop.contains(e.target) && e.target.id !== "btn-settings") pop.hidden = true;
     });
-    document.getElementById("themeSelect").onchange = (e) => applyTheme(e.target.value);
-    document.getElementById("bullColor").oninput = (e) => { state.bullColor = e.target.value; applyCandleColors(); };
-    document.getElementById("bearColor").oninput = (e) => { state.bearColor = e.target.value; applyCandleColors(); };
+      const BUILTIN_THEME_DEFS = {
+        ara: { bullColor: "#d5c28e", bearColor: "#2f3136", fibColor: "#8c919e", fibEntryColor: "#c7b278", posTpColor: "#c8c6be", posSlColor: "#d5c28e" },
+        emerald: { bullColor: "#2962ff", bearColor: "#000000", fibColor: "#8c919e", fibEntryColor: "#c7b278", posTpColor: "#9aa3b2", posSlColor: "#2962ff" },
+        light: { bullColor: "#2962ff", bearColor: "#000000", fibColor: "#8c919e", fibEntryColor: "#c7b278", posTpColor: "#9aa3b2", posSlColor: "#2962ff" },
+        dark: { bullColor: "#2962ff", bearColor: "#000000", fibColor: "#8a909e", fibEntryColor: "#c7b278", posTpColor: "#9aa3b2", posSlColor: "#2962ff" },
+      };
+    const byId = id => document.getElementById(id);
+    function getDefaultFibLevels() {
+      try {
+        const saved = JSON.parse(readPreference("fib_levels_default_v1"));
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch {}
+      return [0, 0.5, 0.618, 0.75, 0.81, 1].map(r => ({
+        r, enabled: true, color: [0.75, 0.81].includes(r) ? state.fibEntryColor : state.fibColor
+      }));
+    }
+    drawCanvas.addEventListener("pointercancel", () => setDrawTool("cursor"));
+    chartWrap.addEventListener("dblclick", e => {
+      if (state.drawTool !== "cursor") return;
+      const rect = chartWrap.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const drawings = getUserDrawings();
+      for (let i = drawings.length - 1; i >= 0; i--) {
+        const d = drawings[i];
+        if (d.type !== "fib") continue;
+        const a = ptToXY({time:d.t1, price:d.p1}), b = ptToXY({time:d.t2, price:d.p2});
+        if (!a || !b || x < Math.min(a.x,b.x) || x > Math.max(a.x,b.x,Math.min(a.x,b.x)+40)+30) continue;
+        if ((d.levels || getDefaultFibLevels()).some(level =>
+          level.enabled !== false && Math.abs(y - (b.y + (a.y - b.y) * level.r)) < 9)) {
+          openFibSettingsModal(i);
+          return;
+        }
+      }
+    });
+    byId("editFib").onclick = () => {
+      const index = getUserDrawings().findLastIndex(d => d.type === "fib");
+      if (index !== -1) openFibSettingsModal(index);
+    };
+
+    const wheel = byId("mobPairWheel");
+    let wheelTimer;
+    function renderWheel() {
+      clearTimeout(wheelTimer);
+      const symbols = [...state.visibleSymbols];
+      if (!symbols.includes(state.symbol)) symbols.unshift(state.symbol);
+      wheel.replaceChildren(...symbols.map(symbol => {
+        const row = document.createElement("div");
+        row.className = "mob-wheel-item" + (symbol === state.symbol ? " active" : "");
+        row.textContent = symbol.replace(/\.NS$/, "");
+        row.dataset.symbol = symbol;
+        row.onclick = () => { if (state.symbol !== symbol) loadChart(symbol, state.tf); };
+        return row;
+      }));
+      wheel.scrollTop = symbols.indexOf(state.symbol) * 28;
+    }
+    wheel.onscroll = () => {
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => {
+        const symbol = wheel.children[Math.round(wheel.scrollTop / 28)]?.dataset.symbol;
+        if (wheel.clientHeight && symbol && symbol !== state.symbol) loadChart(symbol, state.tf);
+      }, 180);
+    };
+    matchMedia("(max-width:768px)").addEventListener("change", renderWheel);
+    new MutationObserver(renderWheel).observe(byId("sidebar-list"), {childList:true});
+
+
+    const paletteKeys = Object.keys(BUILTIN_THEME_DEFS.emerald);
+    function readPreference(key) {
+      try { return localStorage.getItem("nifty_" + key); } catch { return null; }
+    }
+    function remember(key, value) {
+      try { localStorage.setItem("nifty_" + key, value); return true; } catch { return false; }
+    }
+    function loadPalette(theme) {
+      let saved = {};
+      try { saved = JSON.parse(readPreference("palette_" + theme)) || {}; } catch {}
+      for (const key of paletteKeys) {
+        state[key] = /^#[0-9a-f]{6}$/i.test(saved[key]) ? saved[key] : BUILTIN_THEME_DEFS[theme][key];
+      }
+    }
+    function syncPalette() {
+      for (const key of paletteKeys) byId(key).value = state[key];
+      byId("araChartToggleBtn").textContent = state.theme === "ara" ? "Restore previous theme" : "Switch to ARA Chart";
+      byId("saveThemeDefStatus").textContent = "Saved per layout";
+    }
+    function switchTheme(theme) {
+      if (theme === "ara" && state.theme !== "ara") remember("previous_theme", state.theme);
+      loadPalette(theme);
+      applyTheme(theme);
+      syncPalette();
+    }
+    byId("themeSelect").onchange = e => switchTheme(e.target.value);
+    byId("araChartToggleBtn").onclick = () => switchTheme(state.theme === "ara" ? readPreference("previous_theme") || "emerald" : "ara");
+    for (const key of paletteKeys) {
+      byId(key).oninput = e => {
+        state[key] = e.target.value;
+        applyCandleColors();
+        renderDrawings();
+      };
+    }
+    byId("saveThemeDefaultBtn").onclick = () => {
+      const colors = Object.fromEntries(paletteKeys.map(key => [key, state[key]]));
+      byId("saveThemeDefStatus").textContent = remember("palette_" + state.theme, JSON.stringify(colors)) ? "Default saved" : "Storage unavailable";
+    };
+
+    // Display only. Never supply a price, quantity or risk input to the scanner.
+    function updatePosition() {
+      const setup = state.setup;
+      const entry = setup?.entry_price, stop = setup?.entry_sl;
+      const risk = byId("riskAmountInput").valueAsNumber;
+      const valid = Number.isFinite(entry) && Number.isFinite(stop) && entry > 0 && stop > 0 && entry !== stop;
+      const money = n => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      byId("posFibTag").textContent = state.tf;
+      byId("posDirPill").hidden = !setup;
+      byId("posDirPill").className = "pill " + (setup?.direction === "Bullish" ? "buy" : "sell");
+      byId("posDirPill").textContent = setup?.direction || "";
+      byId("posRiskVal").textContent = risk > 0 ? money(risk) : "—";
+      byId("posStopVal").textContent = valid ? money(stop) : "—";
+      byId("lotSizeVal").textContent = valid && risk > 0
+        ? Math.floor(risk / Math.abs(entry - stop) + 1e-9).toLocaleString("en-IN") : "—";
+      byId("lotSizeVal").title = valid ? "Entry " + money(entry) + " · Excludes costs and slippage" : "Requires a stock entry and stop";
+      byId("mobPinLabel").textContent = state.interested.has(state.symbol) ? "Unpin" : "Pin";
+    }
+    byId("riskAmountInput").value = readPreference("risk_inr") || "";
+    byId("riskAmountInput").oninput = e => {
+      remember("risk_inr", e.target.value);
+      updatePosition();
+    };
+    byId("lotGearBtn").onclick = () => {
+      const row = byId("lotSettingsRow");
+      row.hidden = !row.hidden;
+      if (!row.hidden) byId("riskAmountInput").focus();
+    };
+
+    const drawer = byId("fbDrawer");
+    byId("fbToggleBtn").onclick = () => { drawer.hidden = !drawer.hidden; };
+    byId("fbCloseBtn").onclick = () => { drawer.hidden = true; };
+    drawer.addEventListener("click", e => {
+      if (e.target.closest(".fb-nav-btn")) drawer.hidden = true;
+    }, true);
+    document.addEventListener("pointerdown", e => {
+      if (!drawer.contains(e.target) && !byId("fbToggleBtn").contains(e.target)) drawer.hidden = true;
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        drawer.hidden = byId("settings-pop").hidden = true;
+        setDrawTool("cursor");
+      }
+      if (e.key === "Enter" && e.target === byId("text-pop-input")) byId("text-pop-ok").click();
+    });
+    function mobileView(view, tools = false) {
+      document.body.dataset.mobView = view;
+      document.body.dataset.mobTools = tools ? "1" : "0";
+      byId("mobChartBtn").classList.toggle("active", view === "chart" && !tools);
+      byId("mobWatchlistBtn").classList.toggle("active", view === "watchlist");
+      byId("mobToolsBtn").classList.toggle("active", tools);
+    }
+    byId("mobChartBtn").onclick = () => mobileView("chart");
+    byId("mobWatchlistBtn").onclick = () => mobileView("watchlist");
+    byId("mobToolsBtn").onclick = () => mobileView("chart", document.body.dataset.mobTools !== "1");
+    byId("mobPinBtn").onclick = () => toggleInterested();
+    byId("sidebar-list").addEventListener("click", e => {
+      if (e.target.closest(".wl-row") && !e.target.closest(".star-btn")) mobileView("chart");
+    });
+    new ResizeObserver(() => {
+      resizeDrawCanvas();
+      drawMsOverlay();
+    }).observe(chartWrap);
+    function alertAt(x, y) {
+      const rect = chartWrap.getBoundingClientRect();
+      const price = candleSeries.coordinateToPrice(y - rect.top);
+      if (!Number.isFinite(price) || price <= 0 || x > rect.right - 68) return;
+      byId("btn-alerts").click();
+      byId("alertPriceInput").value = price.toFixed(2);
+    }
+    chartWrap.addEventListener("contextmenu", e => {
+      if (state.drawTool !== "cursor") return;
+      e.preventDefault();
+      alertAt(e.clientX, e.clientY);
+    });
+    let holdTimer;
+    chartWrap.addEventListener("pointerdown", e => {
+      clearTimeout(holdTimer);
+      if (e.pointerType === "touch" && e.isPrimary && state.drawTool === "cursor") {
+        holdTimer = setTimeout(() => alertAt(e.clientX, e.clientY), 650);
+      }
+    });
+    for (const event of ["pointermove", "pointerup", "pointercancel"]) {
+      chartWrap.addEventListener(event, () => clearTimeout(holdTimer));
+    }
+
+
     document.getElementById("preset-blue-black").onclick = () => {
       state.bullColor = "#2962ff"; state.bearColor = "#14171f"; applyCandleColors();
     };
@@ -1770,6 +2896,7 @@
     // Decision (Accept / Reject) -> Review Journal
     function openDecisionModal(decision) {
       state.pendingDecision = decision;
+      updatePosition();
       const shortName = state.symbol.replace(/\.NS$/, "");
       document.getElementById("decisionModalTitle").textContent = `${decision}: ${shortName} (${state.tf})`;
       document.getElementById("decisionReasonInput").value = "";
@@ -1839,7 +2966,7 @@
       box.innerHTML = "";
       if (!list.length) {
         box.innerHTML = `<div class="empty-msg">No journal entries yet.</div>`;
-        det.textContent = "Use Accept or Reject in the sidebar to log setups.";
+        det.textContent = "Use Accept or Reject in the toolbar to log setups.";
         return;
       }
       if (!state.selectedJournalId || !list.some((x) => x.id === state.selectedJournalId)) {
@@ -1981,7 +3108,7 @@
     document.getElementById("btn-adx").onclick = () => setAdxVisible(adxPane.hidden);
     document.getElementById("adx-close-btn").onclick = () => setAdxVisible(false);
 
-    document.querySelectorAll(".draw-bar .tool-btn[data-tool]").forEach((b) => {
+    document.querySelectorAll(".fav-bar .fav-btn[data-tool]").forEach((b) => {
       b.onclick = () => setDrawTool(b.dataset.tool);
     });
     document.getElementById("magnetBtn").onclick = () => {
@@ -2011,7 +3138,8 @@
     try {
       if (localStorage.getItem("nifty_show_adx") === "0") setAdxVisible(false);
       const savedTheme = localStorage.getItem("nifty_theme");
-      if (savedTheme) state.theme = savedTheme;
+      if (Object.hasOwn(BUILTIN_THEME_DEFS, savedTheme)) state.theme = savedTheme;
+      loadPalette(state.theme);
       const savedBull = localStorage.getItem("nifty_bull_color");
       const savedBear = localStorage.getItem("nifty_bear_color");
       if (savedBull) state.bullColor = savedBull;
@@ -2023,6 +3151,7 @@
     } catch {}
     document.getElementById("gridChk").checked = state.showGrid;
     document.getElementById("autoOverlayChk").checked = state.autoOverlay;
+    syncPalette();
     applyTheme(state.theme);
 
     (async function init() {
@@ -2045,5 +3174,648 @@
       await loadChart(firstSym, "1h");
     })();
   </script>
+  <!-- TradingView-Style Fib Settings Modal -->
+  <div class="fc-backdrop" id="fibSettingsModal" hidden style="z-index:98">
+    <div class="fc-modal" style="width:min(380px,94vw)">
+      <div class="fc-topbar">
+        <strong style="font-size:13.5px">Fib Retracement Settings</strong>
+        <button class="pill-btn" id="fibSetCloseBtn" type="button" style="padding:3px 9px">×</button>
+      </div>
+      <div class="fc-body" style="gap:8px">
+        <div id="fibLevelsList" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto"></div>
+        <button class="pill-btn" id="fibAddLevelBtn" type="button" style="justify-content:center">+ Add Level</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:8px;border-top:1px solid var(--border)">
+          <button class="pill-btn" id="fibDeleteBtn" type="button" style="color:var(--red)">Delete Fib</button>
+          <div style="display:flex;gap:6px">
+            <button class="pill-btn" id="fibSaveDefBtn" type="button">Save Default</button>
+            <button class="pill-btn solid" id="fibApplyBtn" type="button">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initFibSettingsModal() {
+      const modal = document.getElementById("fibSettingsModal");
+      const listEl = document.getElementById("fibLevelsList");
+      let activeIdx = -1;
+      let draftLevels = [];
+
+      function renderRows() {
+        listEl.innerHTML = draftLevels.map((lv, idx) => `
+          <div style="display:grid;grid-template-columns:22px 1fr 44px 28px;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 8px">
+            <input type="checkbox" data-fchk="${idx}" ${lv.enabled !== false ? "checked" : ""} />
+            <input class="pos-input" type="number" step="any" data-fval="${idx}" value="${lv.r}" />
+            <input type="color" data-fcol="${idx}" value="${lv.color || "#8c919e"}" style="width:40px;height:26px;border:none;background:none;cursor:pointer" />
+            <button type="button" data-fdel="${idx}" style="border:none;background:none;color:var(--muted);cursor:pointer;font-size:15px">×</button>
+          </div>
+        `).join("");
+        listEl.querySelectorAll("[data-fchk]").forEach((el) => el.onchange = () => { draftLevels[+el.dataset.fchk].enabled = el.checked; });
+        listEl.querySelectorAll("[data-fval]").forEach((el) => el.oninput = () => { const n = parseFloat(el.value); if (!Number.isNaN(n)) draftLevels[+el.dataset.fval].r = n; });
+        listEl.querySelectorAll("[data-fcol]").forEach((el) => el.oninput = () => { draftLevels[+el.dataset.fcol].color = el.value; });
+        listEl.querySelectorAll("[data-fdel]").forEach((el) => el.onclick = () => { draftLevels.splice(+el.dataset.fdel, 1); renderRows(); });
+      }
+
+      window.openFibSettingsModal = (idx) => {
+        const list = getUserDrawings();
+        const d = list[idx];
+        if (!d || d.type !== "fib") return;
+        activeIdx = idx;
+        draftLevels = (Array.isArray(d.levels) && d.levels.length ? d.levels : getDefaultFibLevels()).map((x) => ({ ...x }));
+        renderRows();
+        modal.hidden = false;
+      };
+
+      document.getElementById("fibSetCloseBtn").onclick = () => { modal.hidden = true; };
+      modal.onclick = (e) => { if (e.target === modal) modal.hidden = true; };
+      document.getElementById("fibAddLevelBtn").onclick = () => {
+        draftLevels.push({ r: 0.786, enabled: true, color: "#8c919e" });
+        renderRows();
+      };
+      document.getElementById("fibSaveDefBtn").onclick = () => {
+        localStorage.setItem("nifty_fib_levels_default_v1", JSON.stringify(draftLevels));
+        const btn = document.getElementById("fibSaveDefBtn");
+        btn.textContent = "Saved!";
+        setTimeout(() => { btn.textContent = "Save Default"; }, 1200);
+      };
+      document.getElementById("fibApplyBtn").onclick = () => {
+        const list = getUserDrawings();
+        if (!draftLevels.some(l => l.enabled !== false)) {
+          alert("Enable at least one level or use Delete Fib.");
+          return;
+        }
+        if (list[activeIdx] && list[activeIdx].type === "fib") {
+          list[activeIdx].levels = draftLevels.map((x) => ({ ...x }));
+          saveUserDrawings(list);
+          renderDrawings();
+        }
+        modal.hidden = true;
+      };
+      document.getElementById("fibDeleteBtn").onclick = () => {
+        const list = getUserDrawings();
+        if (list[activeIdx] && list[activeIdx].type === "fib") {
+          list.splice(activeIdx, 1);
+          saveUserDrawings(list);
+          renderDrawings();
+        }
+        modal.hidden = true;
+      };
+    })();
+  </script>
+  <!-- Flashcard Journal Modal -->
+  <div class="fc-backdrop" id="stockCardsModal" hidden>
+    <div class="fc-modal">
+      <div class="fc-topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <strong style="font-size:14px">Chart Journal · This browser</strong>
+          <span id="fcCountBadge" style="font-size:11px;color:var(--muted)">0 cards</span>
+          <div class="tf-pills" id="fcFilters">
+            <button class="seg-btn active" data-fcf="ALL">All</button>
+            <button class="seg-btn" data-fcf="WIN">TP</button>
+            <button class="seg-btn" data-fcf="LOSS">SL</button>
+            <button class="seg-btn" data-fcf="BE">BE</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="pill-btn" id="fcSnapLiveBtn">Snap Live Chart</button>
+          <button class="pill-btn solid" id="fcToggleAddBtn">+ Add Chart</button>
+          <button class="pill-btn" id="fcCloseBtn" style="padding:4px 10px">×</button>
+        </div>
+      </div>
+
+      <div class="fc-body">
+        <div id="fcMonthlyWrap" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.03)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted)">
+              <span style="display:inline-block;width:10px;height:2.5px;border-radius:2px;background:#b59142"></span>
+              Monthly PnL
+            </span>
+            <span id="fcYearTotal" style="font-size:11.5px;font-weight:700;color:#9b782e">+0.0%</span>
+          </div>
+          <div class="fc-month-strip" id="fcMonthStrip"></div>
+        </div>
+
+        <div class="fc-add-form" id="fcAddForm" hidden>
+          <div>
+            <div class="fb-stat-lbl">STOCK</div>
+            <input class="pos-input" id="fcPairInput" type="text" placeholder="INFY" />
+          </div>
+          <div class="fc-cal-wrap">
+            <div class="fb-stat-lbl">DATE</div>
+            <input class="pos-input" id="fcDateInput" type="text" readonly style="cursor:pointer" placeholder="YYYY-MM-DD" />
+            <div class="fc-cal-pop" id="fcCalPop" hidden>
+              <div class="fc-cal-head">
+                <span class="fc-cal-title" id="fcCalTitle">December 2026</span>
+                <span>
+                  <button type="button" class="fc-cal-nav" id="fcCalPrev" aria-label="Previous month">‹</button>
+                  <button type="button" class="fc-cal-nav" id="fcCalNext" aria-label="Next month">›</button>
+                </span>
+              </div>
+              <div class="fc-cal-grid" id="fcCalGrid"></div>
+              <button type="button" class="fc-cal-today" id="fcCalTodayBtn">Today</button>
+            </div>
+          </div>
+          <div>
+            <div class="fb-stat-lbl">TIME FRAME</div>
+            <select class="pos-input" id="fcTfInput">
+              <option>15m</option><option>30m</option><option>1h</option><option>1d</option>
+            </select>
+          </div>
+          <div>
+            <div class="fb-stat-lbl">DIRECTION</div>
+            <select class="pos-input" id="fcDirInput">
+              <option value="Short">Short</option>
+              <option value="Long">Long</option>
+            </select>
+          </div>
+          <div>
+            <div class="fb-stat-lbl">RESULT</div>
+            <select class="pos-input" id="fcResultInput">
+              <option value="TP">TP</option>
+              <option value="SL">SL</option>
+              <option value="BE">BE</option>
+            </select>
+          </div>
+          <div>
+            <div class="fb-stat-lbl">RISK</div>
+            <select class="pos-input" id="fcRiskInput">
+              <option value="1%">1%</option>
+              <option value="0.5%">0.5%</option>
+              <option value="1.5%">1.5%</option>
+              <option value="2%">2%</option>
+            </select>
+          </div>
+          <div>
+            <div class="fb-stat-lbl">PNL (R)</div>
+            <input class="pos-input" id="fcRInput" list="fcPnlPresets" type="text" placeholder="+3R" value="+3R" />
+            <datalist id="fcPnlPresets">
+              <option value="+3R"></option>
+              <option value="+4.2R"></option>
+              <option value="-1R"></option>
+              <option value="0R"></option>
+            </datalist>
+          </div>
+          <div>
+            <div class="fb-stat-lbl">LINK (optional)</div>
+            <input class="pos-input" id="fcLinkInput" type="text" placeholder="Drive / TV link..." />
+          </div>
+          <div style="grid-column:span 2">
+            <div class="fb-stat-lbl">CHART IMAGE (Upload or Paste Ctrl+V)</div>
+            <input class="pos-input" id="fcFileInput" type="file" accept="image/*" />
+          </div>
+          <div style="grid-column:span 2">
+            <div class="fb-stat-lbl">LEARNING</div>
+            <input class="pos-input" id="fcNotesInput" type="text" placeholder="Clean LQ sweep + 4H confluence..." />
+          </div>
+          <div style="grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span id="fcImgStatus" style="font-size:11px;color:var(--muted)">No image selected yet (paste Ctrl+V anywhere in this modal).</span>
+            <div style="display:flex;gap:6px">
+              <button class="pill-btn" id="fcCancelAddBtn">Cancel</button>
+              <button class="pill-btn solid" id="fcSaveBtn">Save Flashcard</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fcGridWrap" style="display:flex;flex-direction:column;gap:12px">
+          <div class="fc-grid" id="fcGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flashcard Detail / Lightbox -->
+  <div class="fc-backdrop" id="fcDetailModal" hidden style="z-index:95">
+    <div class="fc-modal" style="width:min(880px,95vw)">
+      <div class="fc-topbar">
+        <strong id="fcDetTitle" style="font-size:14px">Trade</strong>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="fcDetR" style="font-size:13px"></span>
+          <button class="pill-btn" id="fcDetDelBtn" style="color:var(--red)">Delete</button>
+          <button class="pill-btn" id="fcDetCloseBtn" style="padding:4px 10px">×</button>
+        </div>
+      </div>
+      <div class="fc-body">
+        <img id="fcDetImg" src="" alt="Trade Chart" style="width:100%;max-height:66vh;object-fit:contain;background:#fff;border:1px solid var(--border);border-radius:10px" />
+        <div id="fcDetNotes" style="font-size:12.5px;color:var(--text)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initFlashcardJournal() {
+      const openBtn = document.getElementById("openJournalBtn");
+      const modal = document.getElementById("stockCardsModal");
+      const closeBtn = document.getElementById("fcCloseBtn");
+      const addForm = document.getElementById("fcAddForm");
+      const toggleAddBtn = document.getElementById("fcToggleAddBtn");
+      const cancelAddBtn = document.getElementById("fcCancelAddBtn");
+      const snapLiveBtn = document.getElementById("fcSnapLiveBtn");
+      const saveBtn = document.getElementById("fcSaveBtn");
+      const fileInput = document.getElementById("fcFileInput");
+      const imgStatus = document.getElementById("fcImgStatus");
+      const gridWrap = document.getElementById("fcGridWrap");
+      const monthStrip = document.getElementById("fcMonthStrip");
+      const yearTotalEl = document.getElementById("fcYearTotal");
+      const countBadge = document.getElementById("fcCountBadge");
+      const detModal = document.getElementById("fcDetailModal");
+      const resultInput = document.getElementById("fcResultInput");
+      const pnlInput = document.getElementById("fcRInput");
+      const dateInput = document.getElementById("fcDateInput");
+
+      let allCards = [];
+      let filterMode = "ALL";
+      let filterMonth = null;
+      let pendingImgB64 = "";
+      let activeCardId = null;
+
+      const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+      if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+
+      (function initCalPopup() {
+        const pop = document.getElementById("fcCalPop");
+        const titleEl = document.getElementById("fcCalTitle");
+        const gridEl = document.getElementById("fcCalGrid");
+        if (!pop || !dateInput) return;
+        let viewY = new Date().getFullYear();
+        let viewM = new Date().getMonth();
+
+        function isoOf(y, m, d) {
+          return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+        function renderCal() {
+          titleEl.textContent = `${FULL_MONTHS[viewM]} ${viewY}`;
+          const firstDow = new Date(viewY, viewM, 1).getDay();
+          const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+          const prevDays = new Date(viewY, viewM, 0).getDate();
+          const sel = dateInput.value || "";
+          let html = ["S", "M", "T", "W", "T", "F", "S"].map((l) => `<div class="fc-cal-dow">${l}</div>`).join("");
+          for (let i = firstDow - 1; i >= 0; i--) {
+            const d = prevDays - i;
+            const pm = viewM === 0 ? 11 : viewM - 1, py = viewM === 0 ? viewY - 1 : viewY;
+            const iso = isoOf(py, pm, d);
+            html += `<button type="button" class="fc-cal-day muted ${iso === sel ? "selected" : ""}" data-iso="${iso}">${d}</button>`;
+          }
+          for (let d = 1; d <= daysInMonth; d++) {
+            const iso = isoOf(viewY, viewM, d);
+            html += `<button type="button" class="fc-cal-day ${iso === sel ? "selected" : ""}" data-iso="${iso}">${d}</button>`;
+          }
+          const totalCells = firstDow + daysInMonth;
+          const rem = (7 - (totalCells % 7)) % 7;
+          for (let d = 1; d <= rem; d++) {
+            const nm = viewM === 11 ? 0 : viewM + 1, ny = viewM === 11 ? viewY + 1 : viewY;
+            const iso = isoOf(ny, nm, d);
+            html += `<button type="button" class="fc-cal-day muted ${iso === sel ? "selected" : ""}" data-iso="${iso}">${d}</button>`;
+          }
+          gridEl.innerHTML = html;
+          gridEl.querySelectorAll("[data-iso]").forEach((b) => {
+            b.onclick = (ev) => {
+              ev.stopPropagation();
+              dateInput.value = b.dataset.iso;
+              pop.hidden = true;
+            };
+          });
+        }
+        dateInput.onclick = (ev) => {
+          ev.stopPropagation();
+          const cur = new Date((dateInput.value || new Date().toISOString().slice(0, 10)) + "T00:00:00");
+          if (!isNaN(cur)) { viewY = cur.getFullYear(); viewM = cur.getMonth(); }
+          renderCal();
+          pop.hidden = !pop.hidden;
+        };
+        document.getElementById("fcCalPrev").onclick = (ev) => {
+          ev.stopPropagation();
+          viewM--; if (viewM < 0) { viewM = 11; viewY--; }
+          renderCal();
+        };
+        document.getElementById("fcCalNext").onclick = (ev) => {
+          ev.stopPropagation();
+          viewM++; if (viewM > 11) { viewM = 0; viewY++; }
+          renderCal();
+        };
+        document.getElementById("fcCalTodayBtn").onclick = (ev) => {
+          ev.stopPropagation();
+          const t = new Date();
+          dateInput.value = isoOf(t.getFullYear(), t.getMonth(), t.getDate());
+          pop.hidden = true;
+        };
+        document.addEventListener("click", (ev) => {
+          if (!pop.hidden && !pop.contains(ev.target) && ev.target !== dateInput) pop.hidden = true;
+        });
+      })();
+      resultInput.onchange = () => {
+        if (resultInput.value === "TP") pnlInput.value = "+3R";
+        else if (resultInput.value === "SL") pnlInput.value = "-1R";
+        else pnlInput.value = "0R";
+      };
+
+      function parseNum(v, fallback = 0) {
+        const n = parseFloat(String(v || "").replace(/[^0-9.+-]/g, ""));
+        return Number.isNaN(n) ? fallback : n;
+      }
+
+      function cardMonthKey(c) {
+        const iso = String(c.date_iso || "").slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(iso)) return iso;
+        const created = String(c.created_at || "").slice(0, 7);
+        return /^\d{4}-\d{2}$/.test(created) ? created : new Date().toISOString().slice(0, 7);
+      }
+
+      function cardPct(c) {
+        const risk = parseNum(c.risk || "1%", 1);
+        const r = (typeof c.pnl_r === "number" && !Number.isNaN(c.pnl_r) && c.pnl_r !== 0) ? c.pnl_r : parseNum(c.r_result, 0);
+        return risk * r;
+      }
+
+      function cardRVal(c) {
+        return (typeof c.pnl_r === "number" && !Number.isNaN(c.pnl_r) && c.pnl_r !== 0) ? c.pnl_r : parseNum(c.r_result, 0);
+      }
+
+      function classifyR(rStr, resStr) {
+        const rs = String(resStr || "").trim().toUpperCase();
+        if (rs === "TP") return "WIN";
+        if (rs === "SL") return "LOSS";
+        if (rs === "BE") return "BE";
+        const s = String(rStr || "").trim().toUpperCase();
+        if (!s || s.startsWith("BE") || s === "0R" || s === "0") return "BE";
+        if (s.startsWith("-")) return "LOSS";
+        if (s.startsWith("+") || parseFloat(s) > 0) return "WIN";
+        return "BE";
+      }
+
+      function rClass(rStr, resStr) {
+        const t = classifyR(rStr, resStr);
+        return t === "WIN" ? "fc-r-pos" : t === "LOSS" ? "fc-r-neg" : "fc-r-be";
+      }
+
+      function renderMonthlyStrip() {
+        const yr = new Date().getFullYear();
+        const sums = Array(12).fill(0);
+        const counts = Array(12).fill(0);
+        for (const c of allCards) {
+          const mk = cardMonthKey(c);
+          if (mk.startsWith(`${yr}-`)) {
+            const mi = parseInt(mk.slice(5, 7), 10) - 1;
+            if (mi >= 0 && mi < 12) {
+              sums[mi] += cardPct(c);
+              counts[mi] += 1;
+            }
+          }
+        }
+        const yTotal = sums.reduce((a, b) => a + b, 0);
+        yearTotalEl.textContent = `${yTotal >= 0 ? "+" : ""}${yTotal.toFixed(1)}%`;
+        yearTotalEl.style.color = yTotal < 0 ? "var(--red)" : "#9b782e";
+
+        let html = `<div style="font-size:11px;font-weight:700;color:var(--muted);padding-bottom:9px">${yr}</div>`;
+        for (let i = 0; i < 12; i++) {
+          const mk = `${yr}-${String(i + 1).padStart(2, "0")}`;
+          const v = sums[i];
+          const cls = counts[i] === 0 ? "" : (v > 0 ? "pos" : (v < 0 ? "neg" : ""));
+          const act = filterMonth === mk ? "active" : "";
+          const label = counts[i] === 0 ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+          html += `<div><div class="fc-m-lbl ${act}">${MONTHS[i]}</div><button type="button" class="fc-m-cell ${cls} ${act}" data-mk="${mk}" style="width:100%">${label}</button></div>`;
+        }
+        monthStrip.innerHTML = html;
+        monthStrip.querySelectorAll("[data-mk]").forEach((btn) => {
+          btn.onclick = () => {
+            filterMonth = filterMonth === btn.dataset.mk ? null : btn.dataset.mk;
+            renderCards();
+          };
+        });
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 960;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              const c = document.createElement("canvas");
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              const g = c.getContext("2d");
+              g.fillStyle = "#ffffff";
+              g.fillRect(0, 0, c.width, c.height);
+              g.drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL("image/jpeg", 0.82));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function escapeText(value) {
+        return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+      }
+      function renderCards() {
+        renderMonthlyStrip();
+        const list = allCards.filter((c) => {
+          if (filterMode !== "ALL" && classifyR(c.r_result, c.result) !== filterMode) return false;
+          if (filterMonth && cardMonthKey(c) !== filterMonth) return false;
+          return true;
+        });
+        countBadge.textContent = `${list.length} / ${allCards.length} cards` + (filterMonth ? ` · ${filterMonth}` : "");
+        if (!list.length) {
+          gridWrap.innerHTML = `<div style="padding:30px;text-align:center;color:var(--muted);font-size:12.5px">No flashcards yet. Click <strong>+ Add Chart</strong> or <strong>Snap Live Chart</strong> to add your first trade chart.</div>`;
+          return;
+        }
+        const groups = {};
+        for (const c of list) {
+          const mk = cardMonthKey(c);
+          (groups[mk] ||= []).push(c);
+        }
+        const sortedMonths = Object.keys(groups).sort().reverse();
+        gridWrap.innerHTML = sortedMonths.map((mk) => {
+          const gCards = groups[mk];
+          const [y, m] = mk.split("-");
+          const mName = `${FULL_MONTHS[parseInt(m, 10) - 1] || m} ${y}`;
+          const mPct = gCards.reduce((acc, c) => acc + cardPct(c), 0);
+          const mR = gCards.reduce((acc, c) => acc + cardRVal(c), 0);
+          const mCls = mPct > 0 ? "fc-r-pos" : mPct < 0 ? "fc-r-neg" : "fc-r-be";
+          const cardsHtml = gCards.map((c) => `
+            <article class="fc-card" data-fcid="${c.id}">
+              <div class="fc-img-wrap"><img loading="lazy" src="${c.image_b64}" alt="${escapeText(c.pair)} ${c.direction}" /></div>
+              <div class="fc-foot">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                  <strong style="color:var(--text)">${escapeText(c.pair)} ${c.timeframe || ""}</strong> ${c.direction} · ${c.date_label || c.date_iso || ""}
+                </span>
+                <span class="${rClass(c.r_result, c.result)}" style="white-space:nowrap">${c.result ? `${c.result} ` : ""}${escapeText(c.r_result || "—")}</span>
+              </div>
+            </article>
+          `).join("");
+          return `<div><div class="fc-month-head"><span>${mName} · ${gCards.length} trade${gCards.length === 1 ? "" : "s"}</span><span class="${mCls}">${mPct >= 0 ? "+" : ""}${mPct.toFixed(1)}% (${mR >= 0 ? "+" : ""}${mR.toFixed(1)}R)</span></div><div class="fc-grid" style="margin-top:8px">${cardsHtml}</div></div>`;
+        }).join("");
+        gridWrap.querySelectorAll(".fc-card").forEach((el) => {
+          el.onclick = () => {
+            const card = allCards.find((x) => x.id === el.dataset.fcid);
+            if (!card) return;
+            activeCardId = card.id;
+            document.getElementById("fcDetTitle").textContent = `${card.pair} ${card.timeframe || ""} ${card.direction} · ${card.date_label || card.date_iso || ""} · Risk ${card.risk || "1%"}`;
+            const rEl = document.getElementById("fcDetR");
+            rEl.textContent = `${card.result ? `${card.result} ` : ""}${card.r_result || "—"}`;
+            rEl.className = rClass(card.r_result, card.result);
+            byId("fcDetImg").src = card.image_b64;
+            const notes = byId("fcDetNotes");
+            notes.textContent = card.notes || "No learning notes added.";
+            if (/^https?:\/\//i.test(card.link)) {
+              const link = document.createElement("a");
+              link.href = card.link;
+              link.rel = "noopener";
+              link.target = "_blank";
+              link.textContent = "Open Chart Link ↗ ";
+              notes.prepend(link);
+            }
+            detModal.hidden = false;
+          };
+        });
+      }
+
+      function captureChartImageB64() {
+        const canvas = chart.takeScreenshot();
+        canvas.getContext("2d").drawImage(drawCanvas, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", 0.85);
+      }
+
+      // Images stay local and separate from the server's decision journal.
+      function cardStore(action, value) {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open("nifty_flashcards", 1);
+          request.onupgradeneeded = () => request.result.createObjectStore("cards", {keyPath:"id"});
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction("cards", action === "getAll" ? "readonly" : "readwrite");
+            const store = tx.objectStore("cards");
+            if (action === "put") store.put(value);
+            if (action === "delete") store.delete(value);
+            const rows = store.getAll();
+            tx.oncomplete = () => {
+              db.close();
+              resolve(rows.result.sort((a,b) => b.date_iso.localeCompare(a.date_iso)));
+            };
+            tx.onabort = () => { db.close(); reject(tx.error); };
+          };
+        });
+      }
+
+      async function loadJournal() {
+        try {
+          allCards = await cardStore("getAll");
+          renderCards();
+        } catch { countBadge.textContent = "Browser storage unavailable"; }
+      }
+
+      openBtn.onclick = () => { modal.hidden = false; loadJournal(); };
+      closeBtn.onclick = () => { modal.hidden = true; };
+      modal.onclick = (e) => { if (e.target === modal) modal.hidden = true; };
+      detModal.onclick = (e) => { if (e.target === detModal) detModal.hidden = true; };
+      document.getElementById("fcDetCloseBtn").onclick = () => { detModal.hidden = true; };
+
+      toggleAddBtn.onclick = () => {
+        addForm.hidden = !addForm.hidden;
+        if (!addForm.hidden && !document.getElementById("fcPairInput").value) {
+          document.getElementById("fcPairInput").value = state.symbol.replace(/\.NS$/, "");
+          document.getElementById("fcDirInput").value = state.setup?.direction === "Bullish" ? "Long" : "Short";
+          byId("fcTfInput").value = state.tf;
+        }
+      };
+      cancelAddBtn.onclick = () => { addForm.hidden = true; };
+
+      snapLiveBtn.onclick = () => {
+        if (typeof captureChartImageB64 === "function") {
+          pendingImgB64 = captureChartImageB64();
+          addForm.hidden = false;
+          document.getElementById("fcPairInput").value = state.symbol.replace(/\.NS$/, "");
+          document.getElementById("fcDirInput").value = state.setup?.direction === "Bullish" ? "Long" : "Short";
+          byId("fcTfInput").value = state.tf;
+          imgStatus.textContent = "Live chart captured and ready to save.";
+        }
+      };
+
+      fileInput.onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        pendingImgB64 = await compressImageFile(f);
+        imgStatus.textContent = `Loaded: ${f.name}`;
+      };
+
+      document.addEventListener("paste", async (e) => {
+        if (modal.hidden) return;
+        const item = [...(e.clipboardData?.items || [])].find((it) => it.type.startsWith("image/"));
+        if (!item) return;
+        const f = item.getAsFile();
+        if (!f) return;
+        pendingImgB64 = await compressImageFile(f);
+        addForm.hidden = false;
+        imgStatus.textContent = "Image pasted from clipboard.";
+      });
+
+      document.getElementById("fcFilters").querySelectorAll(".seg-btn").forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll("#fcFilters .seg-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          filterMode = b.dataset.fcf;
+          renderCards();
+        };
+      });
+
+      saveBtn.onclick = async () => {
+        if (!pendingImgB64) { imgStatus.textContent = "Please upload, paste, or snap a chart image first."; return; }
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+        try {
+          const dIso = dateInput.value || new Date().toISOString().slice(0, 10);
+          const dObj = new Date(dIso + "T00:00:00");
+          const dLabel = isNaN(dObj) ? dIso : `${dObj.getDate()} ${MONTHS[dObj.getMonth()]} ${dObj.getFullYear()}`;
+          const rStr = document.getElementById("fcRInput").value.trim() || "+3R";
+          const card = {
+              id: crypto.randomUUID(),
+              pair: document.getElementById("fcPairInput").value.trim() || state.symbol.replace(/\.NS$/, ""),
+              timeframe: document.getElementById("fcTfInput").value,
+              direction: document.getElementById("fcDirInput").value,
+              result: document.getElementById("fcResultInput").value,
+              risk: document.getElementById("fcRiskInput").value,
+              r_result: rStr,
+              pnl_r: parseNum(rStr, 0),
+              date_iso: dIso,
+              date_label: dLabel,
+              link: document.getElementById("fcLinkInput").value.trim(),
+              notes: document.getElementById("fcNotesInput").value.trim(),
+              image_b64: pendingImgB64,
+          };
+          allCards = await cardStore("put", card);
+          pendingImgB64 = "";
+            fileInput.value = "";
+            document.getElementById("fcLinkInput").value = "";
+            document.getElementById("fcNotesInput").value = "";
+            imgStatus.textContent = "Saved!";
+            addForm.hidden = true;
+            renderCards();
+        } catch {
+          imgStatus.textContent = "Unable to save. Check browser storage.";
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Save Flashcard";
+        }
+      };
+
+      document.getElementById("fcDetDelBtn").onclick = async () => {
+        if (!activeCardId || !confirm("Delete this chart from this browser?")) return;
+        try {
+          allCards = await cardStore("delete", activeCardId);
+          detModal.hidden = true;
+          renderCards();
+        } catch { alert("Unable to delete this chart."); }
+      };
+    })();
+  </script>
+
 </body>
 </html>
