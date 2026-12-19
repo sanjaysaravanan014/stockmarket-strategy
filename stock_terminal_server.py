@@ -14,9 +14,11 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import uuid
 
 import stock_scanner as ss
 
@@ -24,11 +26,14 @@ ROOT = Path(__file__).resolve().parent
 SCAN_FILE = ROOT / "stock_scan_shortlist.json"
 SHORTLIST_FILE = ROOT / "stock_user_shortlist.json"
 INTERESTED_FILE = ROOT / "stock_interested.json"
+JOURNAL_FILE = ROOT / "stock_journal.json"
+ALERTS_FILE = ROOT / "stock_alerts.json"
 HTML_FILE = ROOT / "stock_terminal.html"
 
 _CANDLE_CACHE: dict[tuple[str, str], tuple[float, list[ss.Candle]]] = {}
 _REFRESHING: set[tuple[str, str]] = set()
 _CACHE_LOCK = threading.Lock()
+_STORE_LOCK = threading.Lock()
 CACHE_TTL_SEC = 15.0
 
 
@@ -102,6 +107,21 @@ def load_interested() -> list[str]:
     return []
 
 
+def _load_list_file(path: Path) -> list[dict]:
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def _save_list_file(path: Path, rows: list[dict]) -> None:
+    path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+
+
 class StockTerminalHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -157,6 +177,18 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/interested":
             self._send_json({"interested": load_interested()})
+            return
+
+        if parsed.path == "/api/journal":
+            with _STORE_LOCK:
+                entries = _load_list_file(JOURNAL_FILE)
+            self._send_json({"entries": entries})
+            return
+
+        if parsed.path == "/api/alerts":
+            with _STORE_LOCK:
+                alerts = _load_list_file(ALERTS_FILE)
+            self._send_json({"alerts": alerts})
             return
 
         if parsed.path == "/api/chart":
@@ -239,6 +271,90 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
                 syms = [s for s in data.get("interested", []) if s in ss.NIFTY_50_SYMBOLS]
                 INTERESTED_FILE.write_text(json.dumps(syms, indent=2), encoding="utf-8")
                 self._send_json({"interested": syms})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if parsed.path == "/api/journal/add":
+            try:
+                data = self._read_json()
+                symbol = str(data.get("symbol") or "").strip()
+                if symbol not in ss.CHART_SYMBOLS:
+                    raise ValueError("Invalid symbol")
+                decision = str(data.get("decision") or "Accept").strip()
+                if decision not in ("Accept", "Reject"):
+                    raise ValueError("decision must be Accept or Reject")
+                entry = {
+                    "id": uuid.uuid4().hex[:10],
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "symbol": symbol,
+                    "display_name": ss.display_symbol(symbol),
+                    "timeframe": str(data.get("timeframe") or "1h"),
+                    "decision": decision,
+                    "direction": str(data.get("direction") or "Neutral"),
+                    "price": data.get("price"),
+                    "adx14": data.get("adx14"),
+                    "ms_low": data.get("ms_low"),
+                    "ms_high": data.get("ms_high"),
+                    "entry_signal": data.get("entry_signal"),
+                    "entry_price": data.get("entry_price"),
+                    "entry_sl": data.get("entry_sl"),
+                    "entry_tp": data.get("entry_tp"),
+                    "reason": str(data.get("reason") or "")[:300],
+                }
+                with _STORE_LOCK:
+                    rows = _load_list_file(JOURNAL_FILE)
+                    rows.insert(0, entry)
+                    _save_list_file(JOURNAL_FILE, rows)
+                self._send_json({"ok": True, "entry": entry, "entries": rows})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if parsed.path == "/api/journal/delete":
+            try:
+                data = self._read_json()
+                eid = str(data.get("id") or "")
+                with _STORE_LOCK:
+                    rows = [r for r in _load_list_file(JOURNAL_FILE) if r.get("id") != eid]
+                    _save_list_file(JOURNAL_FILE, rows)
+                self._send_json({"ok": True, "entries": rows})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if parsed.path == "/api/alerts/add":
+            try:
+                data = self._read_json()
+                symbol = str(data.get("symbol") or "").strip()
+                if symbol not in ss.CHART_SYMBOLS:
+                    raise ValueError("Invalid symbol")
+                price = round(float(data.get("price")), 2)
+                cond = str(data.get("cond") or "auto")
+                if cond not in ("auto", "above", "below"):
+                    cond = "auto"
+                alert = {
+                    "id": uuid.uuid4().hex[:10],
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "symbol": symbol,
+                    "display_name": ss.display_symbol(symbol),
+                    "price": price,
+                    "cond": cond,
+                    "note": str(data.get("note") or "")[:140],
+                }
+                with _STORE_LOCK:
+                    rows = _load_list_file(ALERTS_FILE)
+                    rows.insert(0, alert)
+                    _save_list_file(ALERTS_FILE, rows)
+                self._send_json({"ok": True, "alert": alert, "alerts": rows})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if parsed.path == "/api/alerts/remove":
+            try:
+                data = self._read_json()
+                aid = str(data.get("id") or "")
+                with _STORE_LOCK:
+                    rows = [r for r in _load_list_file(ALERTS_FILE) if r.get("id") != aid]
+                    _save_list_file(ALERTS_FILE, rows)
+                self._send_json({"ok": True, "alerts": rows})
             except Exception as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
             return

@@ -545,6 +545,128 @@
       width: 130px;
     }
 
+    /* Decision buttons matching Forex Terminal */
+    .decision-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 6px;
+    }
+    .btn-acc { background: rgba(11, 135, 91, 0.12); color: var(--green); border: 1px solid rgba(11, 135, 91, 0.3); padding: 7px 4px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-rej { background: rgba(217, 45, 32, 0.10); color: var(--red); border: 1px solid rgba(217, 45, 32, 0.3); padding: 7px 4px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-acc:hover, .btn-rej:hover { filter: brightness(0.95); }
+    .btn-interested {
+      padding: 7px 4px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    /* Modals & Journal Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 24, 43, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: min(460px, 95vw);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal.wide {
+      width: min(920px, 96vw);
+      max-height: 86vh;
+    }
+    .modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal textarea, .modal input[type="text"], .modal input[type="number"], .modal input[type="search"], .modal select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      background: var(--wl-row-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .theme-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .theme-chip {
+      border: 1px solid var(--border);
+      background: var(--wl-row-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-chip:hover { background: var(--hover); }
+    .journal-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 34%) 1fr;
+      gap: 12px;
+      min-height: 300px;
+      max-height: 62vh;
+    }
+    .journal-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 4px;
+    }
+    .j-item {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--wl-row-bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .j-item.active { border-color: var(--blue); background: var(--active); }
+    .j-detail {
+      border: 1px solid var(--border);
+      background: var(--wl-row-bg);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .alert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--wl-row-bg);
+      font-size: 11.5px;
+    }
+    @media (max-width: 720px) {
+      .journal-grid { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 920px) {
       .workspace { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
     }
@@ -567,6 +689,8 @@
     </div>
     <div class="h-right">
       <button class="pill-btn solid" id="btn-scan">Scan</button>
+      <button class="pill-btn" id="btn-journal" title="Review Journal">Journal</button>
+      <button class="pill-btn" id="btn-alerts" title="Price Alerts">🔔</button>
       <button class="pill-btn" id="btn-reset">Reset</button>
       <button class="pill-btn" id="btn-screenshot" title="Copy Screenshot (Ctrl+Shift+S)" aria-label="Copy Screenshot">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -655,7 +779,11 @@
           </div>
           <span id="bot-price" style="font-variant-numeric:tabular-nums;">—</span>
         </div>
-        <button class="btn-interested" id="btn-interested">☆ Interested (Pin to Top)</button>
+        <div class="decision-row">
+          <button class="btn-acc" id="btn-accept">Accept</button>
+          <button class="btn-rej" id="btn-reject">Reject</button>
+          <button class="btn-interested" id="btn-interested">☆ Interested</button>
+        </div>
       </div>
     </aside>
   </main>
@@ -670,12 +798,80 @@
       <button class="tool-btn" data-tool="short" title="Short Position">▼</button>
       <button class="tool-btn" data-tool="path" title="Path">∿</button>
       <button class="tool-btn" data-tool="text" title="Text">T</button>
+      <button class="tool-btn" data-tool="fib" title="Fib Retracement">≡</button>
       <div class="tool-sep"></div>
       <button class="tool-btn" id="magnetBtn" title="Magnet Snap">🧲</button>
       <button class="tool-btn" id="draw-undo" title="Undo">↩</button>
       <button class="tool-btn" id="draw-clear" title="Clear Drawings">🗑</button>
     </div>
   </footer>
+
+  <!-- Accept / Reject Reason Modal -->
+  <div class="modal-backdrop" id="decisionModal" hidden>
+    <div class="modal">
+      <div class="modal-hdr">
+        <strong id="decisionModalTitle">Log Decision</strong>
+        <button class="pill-btn" id="decisionCloseBtn" style="padding:2px 8px">×</button>
+      </div>
+      <div class="theme-chips" id="reasonChips">
+        <button class="theme-chip" type="button">Clean Engulfing</button>
+        <button class="theme-chip" type="button">Good Pullback</button>
+        <button class="theme-chip" type="button">Pinbar Rejection</button>
+        <button class="theme-chip" type="button">Low ADX</button>
+        <button class="theme-chip" type="button">Choppy</button>
+        <button class="theme-chip" type="button">Weak MS</button>
+        <button class="theme-chip" type="button">Extended</button>
+      </div>
+      <textarea id="decisionReasonInput" rows="3" placeholder="Optional reason / note for your journal..."></textarea>
+      <button class="pill-btn solid" id="decisionSaveBtn" style="justify-content:center; padding:8px">Save to Journal</button>
+    </div>
+  </div>
+
+  <!-- Review Journal Modal -->
+  <div class="modal-backdrop" id="journalModal" hidden>
+    <div class="modal wide">
+      <div class="modal-hdr">
+        <strong>Review Journal <span id="journalCount" style="color:var(--muted); font-weight:600; font-size:11.5px;"></span></strong>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="pill-btn" id="journalExportBtn">Export CSV</button>
+          <button class="pill-btn" id="journalCloseBtn" style="padding:2px 8px">×</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="search" id="journalSearch" placeholder="Search symbol or reason..." style="flex:1; min-width:160px;" />
+        <select id="journalFilter">
+          <option value="ALL">All Decisions</option>
+          <option value="Accept">Accept</option>
+          <option value="Reject">Reject</option>
+        </select>
+      </div>
+      <div class="journal-grid">
+        <div class="journal-list" id="journalList"></div>
+        <div class="j-detail" id="journalDetail">Select a journal entry to inspect details.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Alerts Modal -->
+  <div class="modal-backdrop" id="alertModal" hidden>
+    <div class="modal">
+      <div class="modal-hdr">
+        <strong id="alertModalTitle">Price Alerts</strong>
+        <button class="pill-btn" id="alertCloseBtn" style="padding:2px 8px">×</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input id="alertPriceInput" type="number" step="any" placeholder="Target price..." />
+        <select id="alertCondSelect">
+          <option value="auto">Crossing</option>
+          <option value="above">Above (≥)</option>
+          <option value="below">Below (≤)</option>
+        </select>
+      </div>
+      <input id="alertNoteInput" type="text" placeholder="Optional note (e.g. Prev MS retest)..." />
+      <button class="pill-btn solid" id="alertSaveBtn" style="justify-content:center; padding:8px">Add Alert</button>
+      <div id="alertList" style="max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; border-top:1px solid var(--border); padding-top:8px;"></div>
+    </div>
+  </div>
 
   <script>
     const THEMES = ["light", "emerald", "dark"];
@@ -687,6 +883,10 @@
       themeIdx: 0,
       scanData: null,
       interested: new Set(),
+      journal: [],
+      alerts: [],
+      selectedJournalId: null,
+      pendingDecision: "Accept",
       bars: [],
       setup: null,
       visibleSymbols: [],
@@ -956,6 +1156,25 @@
           drawCtx.moveTo(a.x, a.y);
           drawCtx.lineTo(b.x, b.y);
           drawCtx.stroke();
+        } else if (d.type === "fib") {
+          const a = ptToXY({ time: d.t1, price: d.p1 }), b = ptToXY({ time: d.t2, price: d.p2 });
+          if (!a || !b) continue;
+          const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x);
+          const span = Math.max(40, x2 - x1);
+          const diff = d.p2 - d.p1;
+          for (const lvl of [0, 0.5, 0.618, 0.75, 0.81, 1]) {
+            const p = d.p2 - diff * lvl;
+            const y = candleSeries.priceToCoordinate(p);
+            if (y === null) continue;
+            drawCtx.strokeStyle = (lvl === 0.75 || lvl === 0.81) ? "#c7b278" : "#8c919e";
+            drawCtx.beginPath();
+            drawCtx.moveTo(x1, y);
+            drawCtx.lineTo(x1 + span, y);
+            drawCtx.stroke();
+            drawCtx.fillStyle = drawCtx.strokeStyle;
+            drawCtx.font = "600 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+            drawCtx.fillText(String(lvl), x1 + span + 4, y + 3);
+          }
         } else if (d.type === "rect") {
           const a = ptToXY({ time: d.t1, price: d.p1 }), b = ptToXY({ time: d.t2, price: d.p2 });
           if (!a || !b) continue;
@@ -998,6 +1217,24 @@
           drawCtx.fillStyle = dark ? "#e4e7ef" : "#14171f";
           drawCtx.fillText(d.text || "", p.x, p.y);
         }
+      }
+      // Draw active price alerts for current symbol
+      for (const al of state.alerts) {
+        if (al.symbol !== state.symbol) continue;
+        const y = candleSeries.priceToCoordinate(al.price);
+        if (y === null) continue;
+        drawCtx.save();
+        drawCtx.setLineDash([5, 4]);
+        drawCtx.strokeStyle = "#f59e0b";
+        drawCtx.lineWidth = 1.3;
+        drawCtx.beginPath();
+        drawCtx.moveTo(0, y);
+        drawCtx.lineTo(drawCanvas.width - 68, y);
+        drawCtx.stroke();
+        drawCtx.fillStyle = "#b45309";
+        drawCtx.font = "700 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+        drawCtx.fillText(`🔔 ${al.price}${al.note ? " · " + al.note : ""}`, 8, Math.max(12, y - 4));
+        drawCtx.restore();
       }
     }
 
@@ -1188,7 +1425,7 @@
       const btn = document.getElementById("btn-interested");
       const isInt = state.interested.has(state.symbol);
       btn.classList.toggle("active", isInt);
-      btn.textContent = isInt ? `★ ${shortName} Interested (Pinned)` : `☆ Interested (Pin to Top)`;
+      btn.textContent = isInt ? "★ Pinned" : "☆ Interested";
     }
 
     async function toggleInterested(symbol = state.symbol, ev = null) {
@@ -1529,6 +1766,218 @@
       requestAnimationFrame(() => { drawMsOverlay(); resizeDrawCanvas(); });
     };
     document.getElementById("btn-interested").onclick = () => toggleInterested(state.symbol);
+
+    // Decision (Accept / Reject) -> Review Journal
+    function openDecisionModal(decision) {
+      state.pendingDecision = decision;
+      const shortName = state.symbol.replace(/\.NS$/, "");
+      document.getElementById("decisionModalTitle").textContent = `${decision}: ${shortName} (${state.tf})`;
+      document.getElementById("decisionReasonInput").value = "";
+      document.getElementById("decisionModal").hidden = false;
+      document.getElementById("decisionReasonInput").focus();
+    }
+    document.getElementById("btn-accept").onclick = () => openDecisionModal("Accept");
+    document.getElementById("btn-reject").onclick = () => openDecisionModal("Reject");
+    document.getElementById("decisionCloseBtn").onclick = () => { document.getElementById("decisionModal").hidden = true; };
+    document.querySelectorAll("#reasonChips .theme-chip").forEach((chip) => {
+      chip.onclick = () => {
+        const inp = document.getElementById("decisionReasonInput");
+        inp.value = inp.value.trim() ? `${inp.value.trim()}, ${chip.textContent}` : chip.textContent;
+      };
+    });
+    document.getElementById("decisionSaveBtn").onclick = async () => {
+      const s = state.setup;
+      const last = state.bars[state.bars.length - 1];
+      const payload = {
+        symbol: state.symbol,
+        timeframe: state.tf,
+        decision: state.pendingDecision,
+        direction: s ? s.direction : "Neutral",
+        price: last ? last.close : null,
+        adx14: s ? s.adx14 : (state.adxByTime.get(last?.time) ?? null),
+        ms_low: s ? s.ms_low : null,
+        ms_high: s ? s.ms_high : null,
+        entry_signal: s ? s.entry_signal : null,
+        entry_price: s ? s.entry_price : null,
+        entry_sl: s ? s.entry_sl : null,
+        entry_tp: s ? s.entry_tp : null,
+        reason: document.getElementById("decisionReasonInput").value.trim(),
+      };
+      const res = await fetch("/api/journal/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        state.journal = data.entries || [];
+        state.selectedJournalId = data.entry?.id || null;
+      }
+      document.getElementById("decisionModal").hidden = true;
+    };
+
+    // Review Journal Modal
+    async function loadJournal() {
+      try {
+        const res = await fetch("/api/journal");
+        const data = await res.json();
+        state.journal = Array.isArray(data.entries) ? data.entries : [];
+        renderJournal();
+      } catch {}
+    }
+    function renderJournal() {
+      const q = document.getElementById("journalSearch").value.trim().toLowerCase();
+      const dec = document.getElementById("journalFilter").value;
+      const list = state.journal.filter((r) => {
+        if (dec !== "ALL" && r.decision !== dec) return false;
+        if (q && !`${r.display_name} ${r.reason} ${r.direction} ${r.entry_signal || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("journalCount").textContent = `(${list.length})`;
+      const box = document.getElementById("journalList");
+      const det = document.getElementById("journalDetail");
+      box.innerHTML = "";
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-msg">No journal entries yet.</div>`;
+        det.textContent = "Use Accept or Reject in the sidebar to log setups.";
+        return;
+      }
+      if (!state.selectedJournalId || !list.some((x) => x.id === state.selectedJournalId)) {
+        state.selectedJournalId = list[0].id;
+      }
+      for (const r of list) {
+        const btn = document.createElement("button");
+        btn.className = `j-item${r.id === state.selectedJournalId ? " active" : ""}`;
+        const dCls = r.decision === "Accept" ? "pos" : "neg";
+        const t = r.created_at ? new Date(r.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+        btn.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:12px;">
+            <span>${r.display_name} · ${r.timeframe}</span>
+            <span class="${dCls}">${r.decision}</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">${r.direction}${r.entry_signal ? " · " + r.entry_signal.replace(/_/g, " ") : ""} · ${t}</div>
+          ${r.reason ? `<div style="font-size:11px;">${r.reason}</div>` : ""}
+        `;
+        btn.onclick = () => { state.selectedJournalId = r.id; renderJournal(); };
+        box.appendChild(btn);
+      }
+      const cur = list.find((x) => x.id === state.selectedJournalId);
+      if (cur) {
+        det.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:15px;">${cur.display_name} · ${cur.timeframe}</strong>
+            <span class="dir-pill ${cur.decision === "Accept" ? "bull" : "bear"}">${cur.decision.toUpperCase()}</span>
+          </div>
+          <div><strong>Direction:</strong> ${cur.direction} ${cur.entry_signal ? `(${cur.entry_signal.replace(/_/g, " ")})` : ""}</div>
+          <div><strong>Price:</strong> ${cur.price != null ? "₹" + cur.price : "—"} · <strong>ADX:</strong> ${cur.adx14 != null ? cur.adx14 : "—"}</div>
+          <div><strong>Prev MS:</strong> ${cur.ms_low != null ? `₹${cur.ms_low}–₹${cur.ms_high}` : "—"}</div>
+          ${cur.entry_price != null ? `<div><strong>Entry:</strong> ₹${cur.entry_price} · <strong>SL:</strong> ₹${cur.entry_sl} · <strong>TP:</strong> ₹${cur.entry_tp}</div>` : ""}
+          <div style="border-top:1px solid var(--border); padding-top:8px;"><strong>Reason / Notes:</strong><br/>${cur.reason || "—"}</div>
+          <div style="display:flex; gap:8px; margin-top:auto;">
+            <button class="pill-btn" id="jOpenChartBtn">Open Chart</button>
+            <button class="pill-btn" id="jDeleteBtn" style="color:var(--red); border-color:var(--red);">Delete</button>
+          </div>
+        `;
+        document.getElementById("jOpenChartBtn").onclick = () => {
+          document.getElementById("journalModal").hidden = true;
+          loadChart(cur.symbol, cur.timeframe || "1h");
+        };
+        document.getElementById("jDeleteBtn").onclick = async () => {
+          const res = await fetch("/api/journal/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: cur.id }),
+          });
+          const data = await res.json();
+          if (data.ok) { state.journal = data.entries || []; renderJournal(); }
+        };
+      }
+    }
+    document.getElementById("btn-journal").onclick = () => {
+      document.getElementById("journalModal").hidden = false;
+      loadJournal();
+    };
+    document.getElementById("journalCloseBtn").onclick = () => { document.getElementById("journalModal").hidden = true; };
+    document.getElementById("journalSearch").oninput = renderJournal;
+    document.getElementById("journalFilter").onchange = renderJournal;
+    document.getElementById("journalExportBtn").onclick = () => {
+      const headers = ["Date", "Symbol", "TF", "Decision", "Direction", "Signal", "Price", "ADX", "MS Low", "MS High", "Entry", "SL", "TP", "Reason"];
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.join(",")];
+      for (const r of state.journal) {
+        lines.push([r.created_at, r.display_name, r.timeframe, r.decision, r.direction, r.entry_signal, r.price, r.adx14, r.ms_low, r.ms_high, r.entry_price, r.entry_sl, r.entry_tp, r.reason].map(esc).join(","));
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = "nifty50_journal.csv";
+      a.click();
+    };
+
+    // Price Alerts Modal
+    async function loadAlerts() {
+      try {
+        const res = await fetch("/api/alerts");
+        const data = await res.json();
+        state.alerts = Array.isArray(data.alerts) ? data.alerts : [];
+        renderAlerts();
+        renderDrawings();
+      } catch {}
+    }
+    function renderAlerts() {
+      const box = document.getElementById("alertList");
+      if (!state.alerts.length) {
+        box.innerHTML = `<div class="empty-msg" style="padding:12px;">No active price alerts.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      for (const al of state.alerts) {
+        const row = document.createElement("div");
+        row.className = "alert-row";
+        row.innerHTML = `
+          <span><strong>${al.display_name}</strong> · ${al.cond} ₹${al.price}${al.note ? ` · ${al.note}` : ""}</span>
+          <button class="pill-btn" style="padding:2px 7px; color:var(--red);">×</button>
+        `;
+        row.querySelector("button").onclick = async () => {
+          const res = await fetch("/api/alerts/remove", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: al.id }),
+          });
+          const data = await res.json();
+          if (data.ok) { state.alerts = data.alerts || []; renderAlerts(); renderDrawings(); }
+        };
+        box.appendChild(row);
+      }
+    }
+    document.getElementById("btn-alerts").onclick = () => {
+      const last = state.bars[state.bars.length - 1];
+      document.getElementById("alertModalTitle").textContent = `Price Alerts — ${state.symbol.replace(/\.NS$/, "")}`;
+      document.getElementById("alertPriceInput").value = last ? last.close.toFixed(2) : "";
+      document.getElementById("alertModal").hidden = false;
+      loadAlerts();
+    };
+    document.getElementById("alertCloseBtn").onclick = () => { document.getElementById("alertModal").hidden = true; };
+    document.getElementById("alertSaveBtn").onclick = async () => {
+      const price = parseFloat(document.getElementById("alertPriceInput").value);
+      if (!Number.isFinite(price)) return;
+      const res = await fetch("/api/alerts/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          symbol: state.symbol,
+          price,
+          cond: document.getElementById("alertCondSelect").value,
+          note: document.getElementById("alertNoteInput").value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        state.alerts = data.alerts || [];
+        document.getElementById("alertNoteInput").value = "";
+        renderAlerts();
+        renderDrawings();
+      }
+    };
     document.getElementById("btn-adx").onclick = () => setAdxVisible(adxPane.hidden);
     document.getElementById("adx-close-btn").onclick = () => setAdxVisible(false);
 
@@ -1579,9 +2028,17 @@
     (async function init() {
       resizeDrawCanvas();
       try {
-        const intRes = await fetch("/api/interested");
+        const [intRes, jRes, aRes] = await Promise.all([
+          fetch("/api/interested"),
+          fetch("/api/journal"),
+          fetch("/api/alerts"),
+        ]);
         const intData = await intRes.json();
+        const jData = await jRes.json();
+        const aData = await aRes.json();
         state.interested = new Set(intData.interested || []);
+        state.journal = Array.isArray(jData.entries) ? jData.entries : [];
+        state.alerts = Array.isArray(aData.alerts) ? aData.alerts : [];
       } catch {}
       await runScan(false);
       const firstSym = state.scanData?.setups?.[0]?.symbol || "INFY.NS";

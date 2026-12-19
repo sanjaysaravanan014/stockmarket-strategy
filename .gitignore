@@ -4,4 +4,6 @@ __pycache__/
 stock_scan_shortlist.json
 stock_user_shortlist.json
 stock_interested.json
+stock_journal.json
+stock_alerts.json
 .DS_Store
