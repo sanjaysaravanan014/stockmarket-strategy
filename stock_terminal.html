@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nifty 50 Terminal — Charts &amp; Scanner</title>
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f4ef;
+      --surface: #ffffff;
+      --border: #e7e5dd;
+      --text: #14171f;
+      --muted: #717684;
+      --accent: #14171f;
+      --blue: #2962ff;
+      --green: #0b875b;
+      --red: #d92d20;
+      --gold: #c7b278;
+      --purple: #9333ea;
+      --purple-bg: rgba(147, 51, 234, 0.14);
+      --purple-border: rgba(147, 51, 234, 0.72);
+      --hover: #f3f1ea;
+      --active: #eef2ff;
+      --wl-bg: #ffffff;
+      --wl-row-bg: #f9f8f4;
+    }
+    [data-theme="emerald"] {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --border: #e1e8e5;
+      --text: #14171f;
+      --muted: #687370;
+      --accent: #045d4a;
+      --hover: #eef4f2;
+      --active: #e6f2ef;
+      --wl-bg: #ffffff;
+      --wl-row-bg: #ffffff;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #161a23;
+      --border: #252a36;
+      --text: #e4e7ef;
+      --muted: #8a909e;
+      --accent: #e4e7ef;
+      --hover: #1e2330;
+      --active: #232b3e;
+      --wl-bg: #161a23;
+      --wl-row-bg: #1c212c;
+      --purple-bg: rgba(168, 85, 247, 0.18);
+      --purple-border: rgba(192, 132, 252, 0.8);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 0;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .h-left, .h-right { display: flex; align-items: center; gap: 8px; }
+    .pair-chip {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tf-pills {
+      display: inline-flex;
+      gap: 2px;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--surface);
+    }
+    button.pill-btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    button.pill-btn:hover { background: var(--hover); }
+    button.pill-btn.solid {
+      background: var(--accent);
+      color: var(--surface);
+      border-color: var(--accent);
+    }
+    button.pill-btn.active-pill {
+      background: var(--accent);
+      color: var(--surface);
+      border-color: var(--accent);
+    }
+    button.pill-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 312px;
+      gap: 8px;
+      padding: 8px;
+      min-height: 0;
+    }
+    .workspace.sidebar-collapsed {
+      grid-template-columns: 1fr 0px;
+      gap: 0;
+    }
+    .workspace.sidebar-collapsed .sidebar { display: none; }
+
+    .chart-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .chart-card.drawing { cursor: crosshair; }
+    #chart-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+    }
+    #draw-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+    #ms-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .ms-box {
+      position: absolute;
+      background: var(--purple-bg);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 3px;
+    }
+    .ms-label {
+      position: absolute;
+      top: -17px;
+      left: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--purple);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .chart-legend {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: calc(100% - 84px);
+    }
+    .legend-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: color-mix(in srgb, var(--surface) 80%, transparent);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .ema-tag { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    #adx-pane {
+      position: relative;
+      height: 112px;
+      width: 100%;
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+    }
+    .adx-legend {
+      position: absolute;
+      top: 5px;
+      left: 10px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: color-mix(in srgb, var(--surface) 85%, transparent);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .adx-hide-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .adx-hide-btn:hover { color: var(--text); }
+
+    /* Watchlist Sidebar */
+    .sidebar {
+      background: var(--wl-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .wl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 6px;
+      flex-shrink: 0;
+    }
+    .wl-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .wl-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .wl-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 12px 8px;
+      flex-shrink: 0;
+    }
+    .wl-circle {
+      height: 26px;
+      min-width: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wl-circle.active {
+      background: var(--accent);
+      color: var(--surface);
+      border-color: var(--accent);
+    }
+    .wl-search-wrap { padding: 0 10px 8px; flex-shrink: 0; }
+    .wl-search {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--wl-row-bg);
+      color: var(--text);
+      font-size: 11.5px;
+      outline: none;
+    }
+    .wl-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .wl-group-hdr {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 6px 4px 2px;
+    }
+    .wl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--wl-row-bg);
+      border: 1px solid transparent;
+      cursor: pointer;
+      gap: 6px;
+    }
+    .wl-row:hover { background: var(--hover); }
+    .wl-row.active {
+      background: var(--active);
+      border-color: color-mix(in srgb, var(--blue) 45%, transparent);
+    }
+    .wl-row.pinned { border-left: 2.5px solid #f59e0b; }
+    .wl-row-l {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .wl-flag { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .wl-flag.bull { color: var(--green); }
+    .wl-flag.bear { color: var(--red); }
+    .wl-sym { font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .wl-row-r { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .wl-tf {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .wl-sig {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #ffffff;
+    }
+    .wl-sig.bull { background: var(--green); }
+    .wl-sig.bear { background: var(--red); }
+    .star-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1;
+    }
+    .star-btn.starred { color: #f59e0b; }
+
+    /* Bottom Action Card in Sidebar (matches screenshot's Place Limit card) */
+    .wl-bottom-card {
+      border-top: 1px solid var(--border);
+      padding: 10px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .wl-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dir-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .dir-pill.bull { background: rgba(11, 135, 91, 0.14); color: var(--green); }
+    .dir-pill.bear { background: rgba(217, 45, 32, 0.14); color: var(--red); }
+    .dir-pill.muted { background: var(--hover); color: var(--muted); }
+    .btn-interested {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--blue) 45%, var(--border));
+      background: var(--active);
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-interested:hover { filter: brightness(0.97); }
+    .btn-interested.active {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #14171f;
+    }
+
+    /* Footer Drawing Toolbar (matches screenshot bottom-left bar) */
+    .tool-footer {
+      padding: 0 10px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .draw-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+    .tool-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tool-btn:hover { background: var(--hover); color: var(--text); }
+    .tool-btn.active { background: var(--accent); color: var(--surface); }
+    .tool-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; }
+    .footer-status {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 11.5px; padding: 24px 10px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .settings-pop {
+      position: fixed;
+      top: 52px;
+      right: 12px;
+      z-index: 30;
+      width: 230px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 11.5px;
+    }
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .set-row input[type="color"] {
+      width: 32px;
+      height: 22px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .set-row select {
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--wl-row-bg);
+      color: var(--text);
+      font-size: 11px;
+    }
+    .text-pop {
+      position: absolute;
+      z-index: 25;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      display: flex;
+      gap: 4px;
+    }
+    .text-pop input {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 11.5px;
+      background: var(--wl-row-bg);
+      color: var(--text);
+      outline: none;
+      width: 130px;
+    }
+
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header>
+    <div class="h-left">
+      <div class="pair-chip">
+        <span id="hdr-sym">INFY</span>
+        <span id="hdr-price" style="font-variant-numeric:tabular-nums; color:var(--muted); font-weight:600;">—</span>
+      </div>
+      <div class="tf-pills" id="tf-pills">
+        <button class="seg-btn" data-tf="15m">15m</button>
+        <button class="seg-btn" data-tf="30m">30m</button>
+        <button class="seg-btn active" data-tf="1h">1h</button>
+        <button class="seg-btn" data-tf="1d">1d</button>
+      </div>
+      <button class="pill-btn active-pill" id="btn-adx" title="Hide / Unhide ADX (14, 14)">ADX</button>
+    </div>
+    <div class="h-right">
+      <button class="pill-btn solid" id="btn-scan">Scan</button>
+      <button class="pill-btn" id="btn-reset">Reset</button>
+      <button class="pill-btn" id="btn-settings" title="Chart &amp; Candle Settings">⚙</button>
+      <button class="pill-btn" id="btn-sidebar" title="Toggle Watchlist">◫</button>
+    </div>
+  </header>
+
+  <div class="settings-pop" id="settings-pop" hidden>
+    <div class="set-row">
+      <span>Theme</span>
+      <select id="themeSelect">
+        <option value="light">Light</option>
+        <option value="emerald">Emerald</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <span>Bull Candle</span>
+      <input type="color" id="bullColor" value="#2962ff" />
+    </div>
+    <div class="set-row">
+      <span>Bear Candle</span>
+      <input type="color" id="bearColor" value="#14171f" />
+    </div>
+    <div class="set-row" style="gap:6px;">
+      <button class="pill-btn" id="preset-blue-black" style="flex:1; justify-content:center;">Blue/Black</button>
+      <button class="pill-btn" id="preset-green-red" style="flex:1; justify-content:center;">Green/Red</button>
+    </div>
+  </div>
+
+  <main class="workspace" id="workspace">
+    <section class="chart-card" id="chart-card">
+      <div class="chart-legend">
+        <div class="legend-line" style="background:transparent; padding:2px 4px;">
+          <span id="leg-title" style="color:var(--text); font-weight:800; font-size:12.5px;">INFY</span>
+        </div>
+      </div>
+      <div id="chart-wrap">
+        <div id="ms-overlay"></div>
+        <canvas id="draw-canvas"></canvas>
+        <div class="text-pop" id="text-pop" hidden>
+          <input type="text" id="text-pop-input" placeholder="Note..." />
+          <button class="pill-btn solid" id="text-pop-ok">OK</button>
+        </div>
+      </div>
+      <div id="adx-pane">
+        <div class="adx-legend">
+          <span>ADX (14, 14)</span>
+          <span id="leg-adx" style="color:#ef4444; font-variant-numeric:tabular-nums;">—</span>
+          <button class="adx-hide-btn" id="adx-close-btn" title="Hide ADX">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="wl-header">
+        <span class="wl-title">WATCHLIST</span>
+        <span class="wl-time" id="scan-meta">—</span>
+      </div>
+      <div class="wl-filters">
+        <button class="wl-circle" data-tab="interested" title="Interested (Pinned)">★</button>
+        <button class="wl-circle active" data-tab="setups" title="Scanned Setups">S</button>
+        <button class="wl-circle" data-tab="entries" title="Phase 2 Entry Signals">E</button>
+        <button class="wl-circle" data-tab="all" title="All Nifty 50">All</button>
+      </div>
+      <div class="wl-search-wrap">
+        <input type="text" class="wl-search" id="stock-search" placeholder="Search... (Space = Next)" />
+      </div>
+      <div class="wl-list" id="sidebar-list">
+        <div class="empty-msg">Loading Nifty 50...</div>
+      </div>
+      <div class="wl-bottom-card">
+        <div class="wl-card-top">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span id="bot-sym">INFY</span>
+            <span style="color:var(--muted); font-weight:600;" id="bot-tf">1h</span>
+            <span class="dir-pill muted" id="bot-dir">—</span>
+          </div>
+          <span id="bot-price" style="font-variant-numeric:tabular-nums;">—</span>
+        </div>
+        <button class="btn-interested" id="btn-interested">☆ Interested (Pin to Top)</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="tool-footer">
+    <div class="draw-bar">
+      <button class="tool-btn active" data-tool="cursor" title="Cursor">➤</button>
+      <button class="tool-btn" data-tool="trend" title="Trendline">╱</button>
+      <button class="tool-btn" data-tool="hray" title="Horizontal Line">─</button>
+      <button class="tool-btn" data-tool="rect" title="Rectangle">▭</button>
+      <button class="tool-btn" data-tool="long" title="Long Position">▲</button>
+      <button class="tool-btn" data-tool="short" title="Short Position">▼</button>
+      <button class="tool-btn" data-tool="path" title="Path">∿</button>
+      <button class="tool-btn" data-tool="text" title="Text">T</button>
+      <div class="tool-sep"></div>
+      <button class="tool-btn" id="magnetBtn" title="Magnet Snap">🧲</button>
+      <button class="tool-btn" id="draw-undo" title="Undo">↩</button>
+      <button class="tool-btn" id="draw-clear" title="Clear Drawings">🗑</button>
+    </div>
+  </footer>
+
+  <script>
+    const THEMES = ["light", "emerald", "dark"];
+    const state = {
+      symbol: "INFY.NS",
+      tf: "1h",
+      tab: "setups",
+      search: "",
+      themeIdx: 0,
+      scanData: null,
+      interested: new Set(),
+      bars: [],
+      setup: null,
+      visibleSymbols: [],
+      loadSeq: 0,
+      chartAbort: null,
+      adxByTime: new Map(),
+      closeByTime: new Map(),
+      drawTool: "cursor",
+      magnet: false,
+      bullColor: "#2962ff",
+      bearColor: "#14171f",
+      theme: "light",
+      drawingsByKey: {},
+      draft: null,
+      textPt: null,
+    };
+
+    const chartWrap = document.getElementById("chart-wrap");
+    const msOverlay = document.getElementById("ms-overlay");
+    const drawCanvas = document.getElementById("draw-canvas");
+    const drawCtx = drawCanvas.getContext("2d");
+
+    const chart = LightweightCharts.createChart(chartWrap, {
+      autoSize: true,
+      layout: { background: { color: "#ffffff" }, textColor: "#14171f" },
+      grid: {
+        vertLines: { color: "rgba(0,0,0,0.035)" },
+        horzLines: { color: "rgba(0,0,0,0.035)" },
+      },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      rightPriceScale: { borderColor: "#e7e5dd", minimumWidth: 68 },
+      timeScale: { borderColor: "#e7e5dd", timeVisible: true, secondsVisible: false },
+      localization: {
+        timeFormatter: (ts) => new Date(ts * 1000).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false,
+        }),
+      },
+    });
+
+    // Blue & Black candles matching the reference Forex Terminal screenshot
+    const candleSeries = chart.addCandlestickSeries({
+      upColor: "#2962ff",
+      downColor: "#14171f",
+      borderUpColor: "#2962ff",
+      borderDownColor: "#14171f",
+      wickUpColor: "#2962ff",
+      wickDownColor: "#14171f",
+    });
+
+    const ema10Series = chart.addLineSeries({ color: "#e11d48", lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false });
+    const ema20Series = chart.addLineSeries({ color: "#14171f", lineWidth: 1.4, priceLineVisible: false, lastValueVisible: false });
+    const ema50Series = chart.addLineSeries({ color: "#2962ff", lineWidth: 1.6, priceLineVisible: false, lastValueVisible: false });
+
+    const adxPane = document.getElementById("adx-pane");
+    const adxChart = LightweightCharts.createChart(adxPane, {
+      autoSize: true,
+      layout: { background: { color: "#ffffff" }, textColor: "#14171f" },
+      grid: { vertLines: { color: "rgba(0,0,0,0.035)" }, horzLines: { color: "rgba(0,0,0,0.035)" } },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      rightPriceScale: { borderColor: "#e7e5dd", minimumWidth: 68 },
+      timeScale: { visible: false, borderColor: "#e7e5dd" },
+    });
+    const adxSeries = adxChart.addLineSeries({ color: "#ef4444", lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true });
+    adxSeries.createPriceLine({ price: 20, color: "#2962ff", lineWidth: 1.2, lineStyle: LightweightCharts.LineStyle.Solid, axisLabelVisible: true, title: "" });
+
+    let _syncingCrosshair = false;
+    chart.subscribeCrosshairMove((param) => {
+      if (_syncingCrosshair || adxPane.hidden) return;
+      _syncingCrosshair = true;
+      if (param && param.time !== undefined) {
+        const v = state.adxByTime.get(param.time);
+        if (v !== undefined) adxChart.setCrosshairPosition(v, param.time, adxSeries);
+        else adxChart.clearCrosshairPosition();
+      } else adxChart.clearCrosshairPosition();
+      _syncingCrosshair = false;
+    });
+    adxChart.subscribeCrosshairMove((param) => {
+      if (_syncingCrosshair || adxPane.hidden) return;
+      _syncingCrosshair = true;
+      if (param && param.time !== undefined) {
+        const v = state.closeByTime.get(param.time);
+        if (v !== undefined) chart.setCrosshairPosition(v, param.time, candleSeries);
+        else chart.clearCrosshairPosition();
+      } else chart.clearCrosshairPosition();
+      _syncingCrosshair = false;
+    });
+
+    let _syncingRange = false;
+    chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+      if (!_syncingRange && range && !adxPane.hidden) {
+        _syncingRange = true;
+        adxChart.timeScale().setVisibleLogicalRange(range);
+        _syncingRange = false;
+      }
+      drawMsOverlay();
+      renderDrawings();
+    });
+    adxChart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+      if (_syncingRange && !range) return;
+      if (!_syncingRange && range && !adxPane.hidden) {
+        _syncingRange = true;
+        chart.timeScale().setVisibleLogicalRange(range);
+        _syncingRange = false;
+      }
+    });
+
+    function setAdxVisible(visible) {
+      adxPane.hidden = !visible;
+      document.getElementById("btn-adx").classList.toggle("active-pill", visible);
+      try { localStorage.setItem("nifty_show_adx", visible ? "1" : "0"); } catch {}
+      if (visible) {
+        requestAnimationFrame(() => {
+          const r = chart.timeScale().getVisibleLogicalRange();
+          if (r) adxChart.timeScale().setVisibleLogicalRange(r);
+          adxChart.priceScale("right").applyOptions({ autoScale: true });
+        });
+      }
+      requestAnimationFrame(() => { drawMsOverlay(); renderDrawings(); });
+    }
+
+    function applyCandleColors() {
+      const dark = state.theme === "dark";
+      candleSeries.applyOptions({
+        upColor: state.bullColor,
+        downColor: state.bearColor,
+        borderUpColor: dark ? state.bullColor : "#14171f",
+        borderDownColor: state.bearColor,
+        wickUpColor: dark ? state.bullColor : "#14171f",
+        wickDownColor: state.bearColor,
+      });
+      document.getElementById("bullColor").value = state.bullColor;
+      document.getElementById("bearColor").value = state.bearColor;
+      try {
+        localStorage.setItem("nifty_bull_color", state.bullColor);
+        localStorage.setItem("nifty_bear_color", state.bearColor);
+      } catch {}
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.body.setAttribute("data-theme", theme);
+      const dark = theme === "dark";
+      const bg = dark ? "#161a23" : "#ffffff";
+      const txt = dark ? "#e4e7ef" : "#14171f";
+      const grid = dark ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.035)";
+      const border = dark ? "#252a36" : "#e7e5dd";
+
+      chart.applyOptions({
+        layout: { background: { color: bg }, textColor: txt },
+        grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+        rightPriceScale: { borderColor: border },
+        timeScale: { borderColor: border },
+      });
+      adxChart.applyOptions({
+        layout: { background: { color: bg }, textColor: txt },
+        grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+        rightPriceScale: { borderColor: border },
+        timeScale: { borderColor: border },
+      });
+      ema20Series.applyOptions({ color: dark ? "#e4e7ef" : "#14171f" });
+      document.getElementById("themeSelect").value = theme;
+      try { localStorage.setItem("nifty_theme", theme); } catch {}
+      applyCandleColors();
+      renderDrawings();
+    }
+
+    function drawMsOverlay() {
+      msOverlay.innerHTML = "";
+      const setup = state.setup;
+      if (!setup || !state.bars.length) return;
+      const ts = chart.timeScale();
+      let x1 = ts.timeToCoordinate(Math.floor(setup.ms_ts / 1000));
+      let x2 = ts.timeToCoordinate(state.bars[state.bars.length - 1].time);
+      const yTop = candleSeries.priceToCoordinate(setup.ms_high);
+      const yBot = candleSeries.priceToCoordinate(setup.ms_low);
+      if (yTop === null || yBot === null) return;
+      if (x1 === null) x1 = 0;
+      if (x2 === null) x2 = chartWrap.clientWidth - 68;
+      const left = Math.max(0, Math.min(x1, x2));
+      const right = Math.max(left + 24, x2 + 18);
+      const box = document.createElement("div");
+      box.className = "ms-box";
+      box.style.left = `${left}px`;
+      box.style.width = `${right - left}px`;
+      box.style.top = `${Math.min(yTop, yBot)}px`;
+      box.style.height = `${Math.max(5, Math.abs(yBot - yTop))}px`;
+      msOverlay.appendChild(box);
+    }
+
+    /* Full Forex-Terminal Drawing Toolbar (Trend, H-Ray, Rect, Long, Short, Path, Text, Magnet) */
+    function chartKey() { return `${state.symbol}|${state.tf}`; }
+    function getUserDrawings() { return state.drawingsByKey[chartKey()] || []; }
+    function saveUserDrawings(list) {
+      state.drawingsByKey[chartKey()] = list;
+      try { localStorage.setItem("nifty_drawings_v1", JSON.stringify(state.drawingsByKey)); } catch {}
+    }
+
+    function resizeDrawCanvas() {
+      drawCanvas.width = chartWrap.clientWidth;
+      drawCanvas.height = chartWrap.clientHeight;
+      renderDrawings();
+    }
+    window.addEventListener("resize", () => { drawMsOverlay(); resizeDrawCanvas(); });
+
+    function coordToPoint(x, y) {
+      const ts = chart.timeScale();
+      let time = ts.coordinateToTime(x);
+      if (time === null && state.bars.length >= 2) {
+        const idx = Math.round(ts.coordinateToLogical(x));
+        const lastIdx = state.bars.length - 1;
+        const step = state.bars[lastIdx].time - state.bars[lastIdx - 1].time;
+        if (idx >= 0 && idx < state.bars.length) time = state.bars[idx].time;
+        else if (idx >= state.bars.length) time = state.bars[lastIdx].time + (idx - lastIdx) * step;
+        else time = state.bars[0].time + idx * step;
+      }
+      let price = candleSeries.coordinateToPrice(y);
+      if (time === null || price === null) return null;
+      if (state.magnet && state.bars.length) {
+        let bestBar = state.bars[0], bestDt = Math.abs(bestBar.time - time);
+        for (const b of state.bars) {
+          const dt = Math.abs(b.time - time);
+          if (dt < bestDt) { bestDt = dt; bestBar = b; }
+        }
+        const cands = [bestBar.open, bestBar.high, bestBar.low, bestBar.close];
+        price = cands.reduce((a, b) => Math.abs(b - price) < Math.abs(a - price) ? b : a, cands[0]);
+        time = bestBar.time;
+      }
+      return { time, price };
+    }
+
+    function ptToXY(pt) {
+      const ts = chart.timeScale();
+      let x = ts.timeToCoordinate(pt.time);
+      if (x === null && state.bars.length >= 2) {
+        const lastIdx = state.bars.length - 1;
+        const step = state.bars[lastIdx].time - state.bars[lastIdx - 1].time;
+        if (step > 0) x = ts.logicalToCoordinate(lastIdx + (pt.time - state.bars[lastIdx].time) / step);
+      }
+      const y = candleSeries.priceToCoordinate(pt.price);
+      return (x === null || y === null) ? null : { x, y };
+    }
+
+    function renderDrawings() {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      const list = [...getUserDrawings()];
+      if (state.draft) list.push(state.draft);
+      const dark = state.theme === "dark";
+
+      for (const d of list) {
+        drawCtx.lineWidth = 1.5;
+        if (d.type === "hray") {
+          const y = candleSeries.priceToCoordinate(d.p1);
+          if (y === null) continue;
+          drawCtx.strokeStyle = "#2962ff";
+          drawCtx.beginPath();
+          drawCtx.moveTo(0, y);
+          drawCtx.lineTo(drawCanvas.width - 68, y);
+          drawCtx.stroke();
+        } else if (d.type === "trend") {
+          const a = ptToXY({ time: d.t1, price: d.p1 }), b = ptToXY({ time: d.t2, price: d.p2 });
+          if (!a || !b) continue;
+          drawCtx.strokeStyle = "#2962ff";
+          drawCtx.beginPath();
+          drawCtx.moveTo(a.x, a.y);
+          drawCtx.lineTo(b.x, b.y);
+          drawCtx.stroke();
+        } else if (d.type === "rect") {
+          const a = ptToXY({ time: d.t1, price: d.p1 }), b = ptToXY({ time: d.t2, price: d.p2 });
+          if (!a || !b) continue;
+          drawCtx.strokeStyle = "#2962ff";
+          drawCtx.fillStyle = "rgba(41, 98, 255, 0.12)";
+          const rx = Math.min(a.x, b.x), ry = Math.min(a.y, b.y);
+          const rw = Math.abs(b.x - a.x), rh = Math.abs(b.y - a.y);
+          drawCtx.fillRect(rx, ry, rw, rh);
+          drawCtx.strokeRect(rx, ry, rw, rh);
+        } else if (d.type === "long" || d.type === "short") {
+          const a = ptToXY({ time: d.t1, price: d.p1 }), b = ptToXY({ time: d.t2, price: d.p2 });
+          const yTp = candleSeries.priceToCoordinate(d.tp);
+          const ySl = candleSeries.priceToCoordinate(d.sl);
+          if (!a || !b || yTp === null || ySl === null) continue;
+          const left = Math.min(a.x, b.x), w = Math.max(36, Math.abs(b.x - a.x));
+          drawCtx.fillStyle = "rgba(11, 135, 91, 0.16)";
+          drawCtx.fillRect(left, Math.min(a.y, yTp), w, Math.abs(yTp - a.y));
+          drawCtx.fillStyle = "rgba(217, 45, 32, 0.16)";
+          drawCtx.fillRect(left, Math.min(a.y, ySl), w, Math.abs(ySl - a.y));
+          drawCtx.strokeStyle = dark ? "#e4e7ef" : "#14171f";
+          drawCtx.beginPath();
+          drawCtx.moveTo(left, a.y);
+          drawCtx.lineTo(left + w, a.y);
+          drawCtx.stroke();
+        } else if (d.type === "path" && Array.isArray(d.pts) && d.pts.length >= 2) {
+          drawCtx.strokeStyle = "#2962ff";
+          drawCtx.beginPath();
+          let started = false;
+          for (const pt of d.pts) {
+            const p = ptToXY(pt);
+            if (!p) continue;
+            if (!started) { drawCtx.moveTo(p.x, p.y); started = true; }
+            else drawCtx.lineTo(p.x, p.y);
+          }
+          drawCtx.stroke();
+        } else if (d.type === "text") {
+          const p = ptToXY({ time: d.t1, price: d.p1 });
+          if (!p) continue;
+          drawCtx.font = "600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif";
+          drawCtx.fillStyle = dark ? "#e4e7ef" : "#14171f";
+          drawCtx.fillText(d.text || "", p.x, p.y);
+        }
+      }
+    }
+
+    function setDrawTool(tool) {
+      state.drawTool = tool;
+      state.draft = null;
+      document.getElementById("text-pop").hidden = true;
+      document.querySelectorAll(".draw-bar .tool-btn[data-tool]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tool === tool);
+      });
+      document.getElementById("chart-card").classList.toggle("drawing", tool !== "cursor");
+      drawCanvas.style.pointerEvents = tool === "cursor" ? "none" : "auto";
+      renderDrawings();
+    }
+
+    drawCanvas.addEventListener("mousedown", (e) => {
+      if (state.drawTool === "cursor") return;
+      const rect = drawCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const pt = coordToPoint(x, y);
+      if (!pt) return;
+
+      if (state.drawTool === "hray") {
+        const list = getUserDrawings();
+        list.push({ type: "hray", p1: pt.price });
+        saveUserDrawings(list);
+        setDrawTool("cursor");
+        return;
+      }
+      if (state.drawTool === "text") {
+        state.textPt = pt;
+        const pop = document.getElementById("text-pop");
+        pop.style.left = `${Math.min(x, drawCanvas.width - 190)}px`;
+        pop.style.top = `${Math.max(8, y - 34)}px`;
+        pop.hidden = false;
+        const inp = document.getElementById("text-pop-input");
+        inp.value = "";
+        inp.focus();
+        return;
+      }
+      if (state.drawTool === "path") {
+        if (!state.draft) state.draft = { type: "path", pts: [pt, pt] };
+        else state.draft.pts.push(pt);
+        renderDrawings();
+        return;
+      }
+      if (state.drawTool === "long" || state.drawTool === "short") {
+        const risk = pt.price * 0.008;
+        const isLong = state.drawTool === "long";
+        const lastT = state.bars.length ? state.bars[state.bars.length - 1].time : pt.time;
+        const list = getUserDrawings();
+        list.push({
+          type: state.drawTool,
+          t1: pt.time,
+          p1: pt.price,
+          t2: lastT + 3600 * 6,
+          p2: pt.price,
+          sl: isLong ? pt.price - risk : pt.price + risk,
+          tp: isLong ? pt.price + 2 * risk : pt.price - 2 * risk,
+        });
+        saveUserDrawings(list);
+        setDrawTool("cursor");
+        return;
+      }
+      state.draft = { type: state.drawTool, t1: pt.time, p1: pt.price, t2: pt.time, p2: pt.price };
+    });
+
+    drawCanvas.addEventListener("mousemove", (e) => {
+      if (!state.draft) return;
+      const rect = drawCanvas.getBoundingClientRect();
+      const pt = coordToPoint(e.clientX - rect.left, e.clientY - rect.top);
+      if (!pt) return;
+      if (state.draft.type === "path") {
+        state.draft.pts[state.draft.pts.length - 1] = pt;
+      } else {
+        state.draft.t2 = pt.time;
+        state.draft.p2 = pt.price;
+      }
+      renderDrawings();
+    });
+
+    drawCanvas.addEventListener("mouseup", () => {
+      if (!state.draft || state.draft.type === "path") return;
+      const list = getUserDrawings();
+      list.push(state.draft);
+      saveUserDrawings(list);
+      state.draft = null;
+      setDrawTool("cursor");
+    });
+
+    drawCanvas.addEventListener("dblclick", () => {
+      if (state.draft && state.draft.type === "path") {
+        if (state.draft.pts.length >= 2) {
+          const list = getUserDrawings();
+          list.push(state.draft);
+          saveUserDrawings(list);
+        }
+        state.draft = null;
+        setDrawTool("cursor");
+      }
+    });
+
+    async function loadChart(symbol, tf, force = false) {
+      const seq = ++state.loadSeq;
+      if (state.chartAbort) state.chartAbort.abort();
+      const ctrl = new AbortController();
+      state.chartAbort = ctrl;
+
+      state.symbol = symbol;
+      state.tf = tf;
+      document.querySelectorAll("#tf-pills .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.tf === tf));
+      renderSidebar();
+
+      const shortName = symbol.replace(/\.NS$/, "");
+      document.getElementById("hdr-sym").textContent = shortName;
+      document.getElementById("hdr-price").textContent = "…";
+
+      let data;
+      try {
+        const res = await fetch(`/api/chart?symbol=${encodeURIComponent(symbol)}&tf=${encodeURIComponent(tf)}&force=${force ? 1 : 0}`, { signal: ctrl.signal });
+        data = await res.json();
+        if (seq !== state.loadSeq) return;
+        if (!res.ok || data.error || !Array.isArray(data.bars) || !data.bars.length) throw new Error(data.error || "No data");
+      } catch (err) {
+        if (err.name === "AbortError" || seq !== state.loadSeq) return;
+        document.getElementById("hdr-price").textContent = "Retry";
+        return;
+      }
+
+      state.bars = data.bars;
+      state.setup = data.setup || null;
+      state.closeByTime = new Map(state.bars.map((b) => [b.time, b.close]));
+      state.adxByTime = new Map((data.adx14 || []).map((p) => [p.time, p.value]));
+
+      candleSeries.setData(state.bars);
+      ema10Series.setData(data.ema10 || []);
+      ema20Series.setData(data.ema20 || []);
+      ema50Series.setData(data.ema50 || []);
+      adxSeries.setData(data.adx14 || []);
+
+      const last = state.bars[state.bars.length - 1];
+      document.getElementById("hdr-price").textContent = last ? `₹${last.close.toFixed(2)}` : "—";
+      document.getElementById("leg-title").textContent = data.display_name;
+      const lAdx = data.adx14?.[data.adx14.length - 1]?.value;
+      document.getElementById("leg-adx").textContent = lAdx !== undefined ? lAdx.toFixed(2) : "—";
+
+      if (state.setup && state.setup.entry_signal && state.setup.entry_ts) {
+        const isBull = state.setup.direction === "Bullish";
+        candleSeries.setMarkers([{
+          time: Math.floor(state.setup.entry_ts / 1000),
+          position: isBull ? "belowBar" : "aboveBar",
+          color: isBull ? "#0b875b" : "#d92d20",
+          shape: isBull ? "arrowUp" : "arrowDown",
+          text: state.setup.entry_signal.replace(/_/g, " "),
+        }]);
+      } else {
+        candleSeries.setMarkers([]);
+      }
+
+      chart.priceScale("right").applyOptions({ autoScale: true });
+      chart.timeScale().fitContent();
+      if (!adxPane.hidden) {
+        adxChart.priceScale("right").applyOptions({ autoScale: true });
+        const r = chart.timeScale().getVisibleLogicalRange();
+        if (r) adxChart.timeScale().setVisibleLogicalRange(r);
+      }
+      updateBottomCard(last ? last.close : null);
+      requestAnimationFrame(() => { drawMsOverlay(); resizeDrawCanvas(); });
+      renderSidebar();
+    }
+
+    function updateBottomCard(price) {
+      const shortName = state.symbol.replace(/\.NS$/, "");
+      document.getElementById("bot-sym").textContent = shortName;
+      document.getElementById("bot-tf").textContent = state.tf;
+      document.getElementById("bot-price").textContent = price ? `₹${price.toFixed(2)}` : "—";
+
+      const dirEl = document.getElementById("bot-dir");
+      const s = state.setup;
+      if (s) {
+        dirEl.textContent = s.entry_signal ? `${s.direction.toUpperCase()} · ${s.entry_signal.replace(/_/g, " ")}` : s.direction.toUpperCase();
+        dirEl.className = `dir-pill ${s.direction === "Bullish" ? "bull" : "bear"}`;
+      } else {
+        dirEl.textContent = "NEUTRAL";
+        dirEl.className = "dir-pill muted";
+      }
+
+      const btn = document.getElementById("btn-interested");
+      const isInt = state.interested.has(state.symbol);
+      btn.classList.toggle("active", isInt);
+      btn.textContent = isInt ? `★ ${shortName} Interested (Pinned)` : `☆ Interested (Pin to Top)`;
+    }
+
+    async function toggleInterested(symbol = state.symbol, ev = null) {
+      if (ev) ev.stopPropagation();
+      if (state.interested.has(symbol)) state.interested.delete(symbol);
+      else state.interested.add(symbol);
+      updateBottomCard(state.bars[state.bars.length - 1]?.close || null);
+      renderSidebar();
+      await fetch("/api/interested", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ interested: Array.from(state.interested) }),
+      });
+    }
+
+    async function runScan(force = false) {
+      const btn = document.getElementById("btn-scan");
+      const meta = document.getElementById("scan-meta");
+      btn.disabled = true;
+      btn.textContent = "Scanning…";
+      try {
+        const res = await fetch(`/api/scan?tf=1h&force=${force ? 1 : 0}`);
+        const data = await res.json();
+        state.scanData = data;
+        renderSidebar();
+        const t = data.scanned_at ? new Date(data.scanned_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }) : "";
+        meta.textContent = `${data.setup_count} · ${t}`;
+      } catch {
+        meta.textContent = "Error";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Scan";
+      }
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById("sidebar-list");
+      if (!state.scanData) {
+        container.innerHTML = `<div class="empty-msg">Loading Nifty 50...</div>`;
+        return;
+      }
+
+      const q = state.search.trim().toLowerCase();
+      const setupMap = new Map((state.scanData.setups || []).map((s) => [s.symbol, s]));
+      const stockMap = new Map((state.scanData.stocks || []).map((st) => [st.symbol, st]));
+
+      if (state.tab === "all" && Array.isArray(state.scanData.sectors)) {
+        const visible = [];
+        container.innerHTML = "";
+        for (const sec of state.scanData.sectors) {
+          const idxSnap = sec.index_snap;
+          const idxMatch = !q || sec.index_name.toLowerCase().includes(q) || sec.name.toLowerCase().includes(q);
+          const secStocks = sec.symbols
+            .map((sym) => {
+              const st = stockMap.get(sym);
+              return st ? { symbol: sym, display_name: st.display_name, setup: setupMap.get(sym) || null, stock: st } : null;
+            })
+            .filter((r) => r && (!q || r.display_name.toLowerCase().includes(q) || sec.name.toLowerCase().includes(q)));
+
+          if (!secStocks.length && !idxMatch) continue;
+
+          const hdr = document.createElement("div");
+          hdr.className = "wl-group-hdr";
+          hdr.textContent = `${sec.name} · ${secStocks.length}`;
+          container.appendChild(hdr);
+
+          // Sector Index on top of each sector
+          if (idxSnap || idxMatch) {
+            const iSym = sec.index_symbol;
+            const iBias = idxSnap?.ema_bias;
+            const iDirCls = iBias === "ABOVE_3EMA" ? "bull" : (iBias === "BELOW_3EMA" ? "bear" : "");
+            const iRow = document.createElement("div");
+            iRow.className = `wl-row${iSym === state.symbol ? " active" : ""}`;
+            iRow.style.borderLeft = "2.5px solid var(--blue)";
+            iRow.dataset.symbol = iSym;
+            iRow.onclick = () => loadChart(iSym, state.tf);
+            iRow.innerHTML = `
+              <div class="wl-row-l">
+                <span class="wl-flag ${iDirCls}">◆</span>
+                <span class="wl-sym">${sec.index_name}</span>
+              </div>
+              <div class="wl-row-r">
+                <span class="wl-tf" style="color:var(--blue); border-color:var(--blue);">INDEX</span>
+                <span class="wl-tf">${state.tf}</span>
+              </div>
+            `;
+            container.appendChild(iRow);
+            visible.push(iSym);
+          }
+
+          for (const r of secStocks) {
+            const sym = r.symbol;
+            const s = r.setup;
+            const isPinned = state.interested.has(sym);
+            const row = document.createElement("div");
+            row.className = `wl-row${sym === state.symbol ? " active" : ""}${isPinned ? " pinned" : ""}`;
+            row.dataset.symbol = sym;
+            row.onclick = () => loadChart(sym, state.tf);
+            const dirCls = s ? (s.direction === "Bullish" ? "bull" : "bear") : "";
+            const sigBadge = s?.entry_signal
+              ? `<span class="wl-sig ${dirCls}">${s.entry_signal === "INSIDE_BAR_BREAK" ? "IB" : s.entry_signal.slice(0, 3)}</span>`
+              : "";
+            row.innerHTML = `
+              <div class="wl-row-l">
+                <span class="wl-flag ${dirCls}">⚑</span>
+                <span class="wl-sym">${r.display_name}</span>
+              </div>
+              <div class="wl-row-r">
+                ${sigBadge}
+                <span class="wl-tf">${s ? s.timeframe : state.tf}</span>
+                <button class="star-btn${isPinned ? " starred" : ""}" title="Pin Interested">${isPinned ? "★" : "☆"}</button>
+              </div>
+            `;
+            row.querySelector(".star-btn").onclick = (ev) => toggleInterested(sym, ev);
+            container.appendChild(row);
+            visible.push(sym);
+          }
+        }
+        state.visibleSymbols = visible;
+        if (!visible.length) {
+          container.innerHTML = `<div class="empty-msg">No matching sectors or stocks.</div>`;
+        }
+        const activeRow = container.querySelector(".wl-row.active");
+        if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+        return;
+      }
+
+      let rowsData = [];
+      if (state.tab === "interested") {
+        rowsData = Array.from(state.interested).map((sym) => ({
+          symbol: sym,
+          display_name: sym.replace(/\.NS$/, ""),
+          setup: setupMap.get(sym) || null,
+          stock: stockMap.get(sym) || null,
+        }));
+      } else if (state.tab === "entries") {
+        rowsData = (state.scanData.setups || [])
+          .filter((s) => !!s.entry_signal)
+          .map((s) => ({ symbol: s.symbol, display_name: s.display_name, setup: s, stock: stockMap.get(s.symbol) || null }));
+      } else if (state.tab === "setups") {
+        rowsData = (state.scanData.setups || [])
+          .map((s) => ({ symbol: s.symbol, display_name: s.display_name, setup: s, stock: stockMap.get(s.symbol) || null }));
+      } else {
+        rowsData = (state.scanData.stocks || [])
+          .map((st) => ({ symbol: st.symbol, display_name: st.display_name, setup: setupMap.get(st.symbol) || null, stock: st }));
+      }
+
+      if (q) rowsData = rowsData.filter((r) => r.display_name.toLowerCase().includes(q));
+
+      // Sort: Pinned (Interested) on top, then ADX > 20, then ADX > 18, then Entry Signals
+      rowsData.sort((a, b) => {
+        const ap = state.interested.has(a.symbol) ? 0 : 1;
+        const bp = state.interested.has(b.symbol) ? 0 : 1;
+        if (ap !== bp) return ap - bp;
+        const aVal = a.setup?.adx14 ?? a.stock?.adx14 ?? 0;
+        const bVal = b.setup?.adx14 ?? b.stock?.adx14 ?? 0;
+        const aTier = aVal > 20 ? 0 : (aVal > 18 ? 1 : 2);
+        const bTier = bVal > 20 ? 0 : (bVal > 18 ? 1 : 2);
+        if (aTier !== bTier) return aTier - bTier;
+        const ae = a.setup?.entry_signal ? 0 : 1;
+        const be = b.setup?.entry_signal ? 0 : 1;
+        if (ae !== be) return ae - be;
+        return 0;
+      });
+
+      state.visibleSymbols = rowsData.map((r) => r.symbol);
+      if (!rowsData.length) {
+        container.innerHTML = `<div class="empty-msg">${state.tab === "interested" ? "Click Interested below a chart to pin stocks here." : "No matching stocks."}</div>`;
+        return;
+      }
+
+      const adxOf = (r) => r.setup?.adx14 ?? r.stock?.adx14 ?? 0;
+      const pinned = rowsData.filter((r) => state.interested.has(r.symbol));
+      const entries = rowsData.filter((r) => !state.interested.has(r.symbol) && r.setup?.entry_signal);
+      const adx20 = rowsData.filter((r) => !state.interested.has(r.symbol) && !r.setup?.entry_signal && adxOf(r) > 20);
+      const adx18 = rowsData.filter((r) => !state.interested.has(r.symbol) && !r.setup?.entry_signal && adxOf(r) > 18 && adxOf(r) <= 20);
+      const rest = rowsData.filter((r) => !state.interested.has(r.symbol) && !r.setup?.entry_signal && adxOf(r) <= 18);
+      state.visibleSymbols = [...pinned, ...entries, ...adx20, ...adx18, ...rest].map((r) => r.symbol);
+
+      container.innerHTML = "";
+      const appendGroup = (title, list) => {
+        if (!list.length) return;
+        const hdr = document.createElement("div");
+        hdr.className = "wl-group-hdr";
+        hdr.textContent = `${title} · ${list.length}`;
+        container.appendChild(hdr);
+
+        for (const r of list) {
+          const sym = r.symbol;
+          const s = r.setup;
+          const isPinned = state.interested.has(sym);
+          const row = document.createElement("div");
+          row.className = `wl-row${sym === state.symbol ? " active" : ""}${isPinned ? " pinned" : ""}`;
+          row.dataset.symbol = sym;
+          row.onclick = () => loadChart(sym, state.tf);
+
+          const dirCls = s ? (s.direction === "Bullish" ? "bull" : "bear") : "";
+          const sigBadge = s?.entry_signal
+            ? `<span class="wl-sig ${dirCls}">${s.entry_signal === "INSIDE_BAR_BREAK" ? "IB" : s.entry_signal.slice(0, 3)}</span>`
+            : "";
+
+          row.innerHTML = `
+            <div class="wl-row-l">
+              <span class="wl-flag ${dirCls}">⚑</span>
+              <span class="wl-sym">${r.display_name}</span>
+            </div>
+            <div class="wl-row-r">
+              ${sigBadge}
+              <span class="wl-tf">${s ? s.timeframe : state.tf}</span>
+              <button class="star-btn${isPinned ? " starred" : ""}" title="Pin Interested">${isPinned ? "★" : "☆"}</button>
+            </div>
+          `;
+          row.querySelector(".star-btn").onclick = (ev) => toggleInterested(sym, ev);
+          container.appendChild(row);
+        }
+      };
+
+      appendGroup("INTERESTED", pinned);
+      appendGroup("ENTRY SIGNALS", entries);
+      appendGroup("ADX > 20", adx20);
+      appendGroup("ADX > 18", adx18);
+      appendGroup(state.tab === "all" ? "NIFTY 50" : "SCANNED", rest);
+
+      const activeRow = container.querySelector(".wl-row.active");
+      if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+    }
+
+    function stepChart(delta) {
+      const list = state.visibleSymbols;
+      if (!list.length) return;
+      const idx = list.indexOf(state.symbol);
+      const nextIdx = idx === -1 ? 0 : (idx + delta + list.length) % list.length;
+      loadChart(list[nextIdx], state.tf);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        stepChart(e.shiftKey ? -1 : 1);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        stepChart(1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        stepChart(-1);
+      }
+    });
+
+    // Event wiring
+    document.querySelectorAll("#tf-pills .seg-btn").forEach((b) => {
+      b.onclick = () => loadChart(state.symbol, b.dataset.tf);
+    });
+    document.querySelectorAll(".wl-circle").forEach((b) => {
+      b.onclick = () => {
+        state.tab = b.dataset.tab;
+        document.querySelectorAll(".wl-circle").forEach((x) => x.classList.toggle("active", x === b));
+        renderSidebar();
+      };
+    });
+    document.getElementById("stock-search").oninput = (e) => {
+      state.search = e.target.value;
+      renderSidebar();
+    };
+    document.getElementById("btn-scan").onclick = () => runScan(true);
+    document.getElementById("btn-reset").onclick = () => {
+      chart.priceScale("right").applyOptions({ autoScale: true });
+      chart.timeScale().fitContent();
+      if (!adxPane.hidden) adxChart.priceScale("right").applyOptions({ autoScale: true });
+      drawMsOverlay();
+    };
+    document.getElementById("btn-settings").onclick = (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById("settings-pop");
+      pop.hidden = !pop.hidden;
+    };
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("settings-pop");
+      if (!pop.hidden && !pop.contains(e.target) && e.target.id !== "btn-settings") pop.hidden = true;
+    });
+    document.getElementById("themeSelect").onchange = (e) => applyTheme(e.target.value);
+    document.getElementById("bullColor").oninput = (e) => { state.bullColor = e.target.value; applyCandleColors(); };
+    document.getElementById("bearColor").oninput = (e) => { state.bearColor = e.target.value; applyCandleColors(); };
+    document.getElementById("preset-blue-black").onclick = () => {
+      state.bullColor = "#2962ff"; state.bearColor = "#14171f"; applyCandleColors();
+    };
+    document.getElementById("preset-green-red").onclick = () => {
+      state.bullColor = "#0b875b"; state.bearColor = "#d92d20"; applyCandleColors();
+    };
+
+    document.getElementById("btn-sidebar").onclick = () => {
+      document.getElementById("workspace").classList.toggle("sidebar-collapsed");
+      requestAnimationFrame(() => { drawMsOverlay(); resizeDrawCanvas(); });
+    };
+    document.getElementById("btn-interested").onclick = () => toggleInterested(state.symbol);
+    document.getElementById("btn-adx").onclick = () => setAdxVisible(adxPane.hidden);
+    document.getElementById("adx-close-btn").onclick = () => setAdxVisible(false);
+
+    document.querySelectorAll(".draw-bar .tool-btn[data-tool]").forEach((b) => {
+      b.onclick = () => setDrawTool(b.dataset.tool);
+    });
+    document.getElementById("magnetBtn").onclick = () => {
+      state.magnet = !state.magnet;
+      document.getElementById("magnetBtn").classList.toggle("active", state.magnet);
+    };
+    document.getElementById("text-pop-ok").onclick = () => {
+      const txt = document.getElementById("text-pop-input").value.trim();
+      if (txt && state.textPt) {
+        const list = getUserDrawings();
+        list.push({ type: "text", t1: state.textPt.time, p1: state.textPt.price, text: txt });
+        saveUserDrawings(list);
+      }
+      setDrawTool("cursor");
+    };
+    document.getElementById("draw-undo").onclick = () => {
+      const list = getUserDrawings();
+      list.pop();
+      saveUserDrawings(list);
+      renderDrawings();
+    };
+    document.getElementById("draw-clear").onclick = () => {
+      saveUserDrawings([]);
+      renderDrawings();
+    };
+
+    try {
+      if (localStorage.getItem("nifty_show_adx") === "0") setAdxVisible(false);
+      const savedTheme = localStorage.getItem("nifty_theme");
+      if (savedTheme) state.theme = savedTheme;
+      const savedBull = localStorage.getItem("nifty_bull_color");
+      const savedBear = localStorage.getItem("nifty_bear_color");
+      if (savedBull) state.bullColor = savedBull;
+      if (savedBear) state.bearColor = savedBear;
+      const savedDraw = localStorage.getItem("nifty_drawings_v1");
+      if (savedDraw) state.drawingsByKey = JSON.parse(savedDraw) || {};
+    } catch {}
+    applyTheme(state.theme);
+
+    (async function init() {
+      resizeDrawCanvas();
+      try {
+        const intRes = await fetch("/api/interested");
+        const intData = await intRes.json();
+        state.interested = new Set(intData.interested || []);
+      } catch {}
+      await runScan(false);
+      const firstSym = state.scanData?.setups?.[0]?.symbol || "INFY.NS";
+      await loadChart(firstSym, "1h");
+    })();
+  </script>
+</body>
+</html>

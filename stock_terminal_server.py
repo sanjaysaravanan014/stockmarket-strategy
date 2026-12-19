@@ -1,0 +1,268 @@
+"""Local TradingView-style Nifty 50 Stock Terminal server (zero external dependencies).
+
+Serves `stock_terminal.html` and exposes JSON endpoints powered by `stock_scanner.py`
+for scanning all 50 NIFTY 50 stocks, fetching 15m/30m/1h/1d candles + EMAs (10, 20, 50),
+and managing the user's watchlist shortlist.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import stock_scanner as ss
+
+ROOT = Path(__file__).resolve().parent
+SCAN_FILE = ROOT / "stock_scan_shortlist.json"
+SHORTLIST_FILE = ROOT / "stock_user_shortlist.json"
+INTERESTED_FILE = ROOT / "stock_interested.json"
+HTML_FILE = ROOT / "stock_terminal.html"
+
+_CANDLE_CACHE: dict[tuple[str, str], tuple[float, list[ss.Candle]]] = {}
+_REFRESHING: set[tuple[str, str]] = set()
+_CACHE_LOCK = threading.Lock()
+CACHE_TTL_SEC = 15.0
+
+
+def _refresh_candles(symbol: str, tf: str) -> list[ss.Candle]:
+    candles = ss.fetch_candles(symbol, tf, max_bars=420)
+    with _CACHE_LOCK:
+        _CANDLE_CACHE[(symbol, tf)] = (time.monotonic(), candles)
+    return candles
+
+
+def _bg_refresh(symbol: str, tf: str) -> None:
+    key = (symbol, tf)
+    try:
+        _refresh_candles(symbol, tf)
+    except Exception:
+        pass
+    finally:
+        with _CACHE_LOCK:
+            _REFRESHING.discard(key)
+
+
+def fetch_chart_candles(symbol: str, tf: str, use_cache: bool = True) -> list[ss.Candle]:
+    now = time.monotonic()
+    key = (symbol, tf)
+    if use_cache:
+        with _CACHE_LOCK:
+            hit = _CANDLE_CACHE.get(key)
+            if hit:
+                age = now - hit[0]
+                if age >= CACHE_TTL_SEC and key not in _REFRESHING:
+                    _REFRESHING.add(key)
+                    threading.Thread(target=_bg_refresh, args=(symbol, tf), daemon=True).start()
+                return hit[1]
+    return _refresh_candles(symbol, tf)
+
+
+def run_full_scan(tf: str = "1h") -> dict:
+    payload = ss.scan_all_nifty50(tf)
+    SCAN_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return payload
+
+
+def load_cached_scan() -> dict:
+    if SCAN_FILE.exists():
+        try:
+            return json.loads(SCAN_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return run_full_scan("1h")
+
+
+def load_shortlist() -> list[str]:
+    if SHORTLIST_FILE.exists():
+        try:
+            data = json.loads(SHORTLIST_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return [s for s in data if s in ss.NIFTY_50_SYMBOLS]
+        except Exception:
+            pass
+    return []
+
+
+def load_interested() -> list[str]:
+    if INTERESTED_FILE.exists():
+        try:
+            data = json.loads(INTERESTED_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return [s for s in data if s in ss.NIFTY_50_SYMBOLS]
+        except Exception:
+            pass
+    return []
+
+
+class StockTerminalHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, format: str, *args) -> None:
+        return
+
+    def _send_json(self, obj: object, status: int = HTTPStatus.OK) -> None:
+        body = json.dumps(obj).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_html(self, path: Path) -> None:
+        body = path.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        return json.loads(raw.decode("utf-8"))
+
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+
+        if parsed.path == "/":
+            self._send_html(HTML_FILE)
+            return
+
+        if parsed.path == "/api/scan":
+            tf = (qs.get("tf") or ["1h"])[0]
+            if tf not in ss.CHART_TIMEFRAMES:
+                tf = "1h"
+            force = (qs.get("force") or ["0"])[0] == "1"
+            try:
+                data = run_full_scan(tf) if force else load_cached_scan()
+                self._send_json(data)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+            return
+
+        if parsed.path == "/api/shortlist":
+            self._send_json({"shortlist": load_shortlist()})
+            return
+
+        if parsed.path == "/api/interested":
+            self._send_json({"interested": load_interested()})
+            return
+
+        if parsed.path == "/api/chart":
+            symbol = (qs.get("symbol") or ["INFY.NS"])[0]
+            tf = (qs.get("tf") or ["1h"])[0]
+            force = (qs.get("force") or ["0"])[0] == "1"
+            if symbol not in ss.CHART_SYMBOLS:
+                self._send_json({"error": f"Unsupported symbol: {symbol}"}, HTTPStatus.BAD_REQUEST)
+                return
+            if tf not in ss.CHART_TIMEFRAMES:
+                self._send_json({"error": f"Unsupported timeframe: {tf}"}, HTTPStatus.BAD_REQUEST)
+                return
+
+            try:
+                candles = fetch_chart_candles(symbol, tf, use_cache=not force)
+                # Deduplicate & sort by timestamp in seconds for Lightweight Charts
+                by_sec: dict[int, ss.Candle] = {}
+                for c in candles:
+                    by_sec[c.ts_ms // 1000] = c
+                sorted_secs = sorted(by_sec)
+                ordered = [by_sec[t] for t in sorted_secs]
+
+                closes = [c.close for c in ordered]
+                e10 = ss.compute_ema(closes, 10)
+                e20 = ss.compute_ema(closes, 20)
+                e50 = ss.compute_ema(closes, 50)
+                adx14 = ss.compute_adx(ordered, 14, 14)
+
+                bars = []
+                ema10_pts = []
+                ema20_pts = []
+                ema50_pts = []
+                adx14_pts = []
+                for idx, t_sec in enumerate(sorted_secs):
+                    c = ordered[idx]
+                    bars.append({
+                        "time": t_sec,
+                        "open": c.open,
+                        "high": c.high,
+                        "low": c.low,
+                        "close": c.close,
+                    })
+                    ema10_pts.append({"time": t_sec, "value": round(e10[idx], 2)})
+                    ema20_pts.append({"time": t_sec, "value": round(e20[idx], 2)})
+                    ema50_pts.append({"time": t_sec, "value": round(e50[idx], 2)})
+                    adx14_pts.append({"time": t_sec, "value": round(adx14[idx], 2)})
+
+                setup = ss.scan_stock(symbol, tf, ordered)
+                self._send_json({
+                    "symbol": symbol,
+                    "display_name": ss.display_symbol(symbol),
+                    "tf": tf,
+                    "bars": bars[-220:],
+                    "ema10": ema10_pts[-220:],
+                    "ema20": ema20_pts[-220:],
+                    "ema50": ema50_pts[-220:],
+                    "adx14": adx14_pts[-220:],
+                    "setup": asdict(setup) if setup else None,
+                })
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+            return
+
+        self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
+
+    def do_POST(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/shortlist":
+            try:
+                data = self._read_json()
+                syms = [s for s in data.get("shortlist", []) if s in ss.NIFTY_50_SYMBOLS]
+                SHORTLIST_FILE.write_text(json.dumps(syms, indent=2), encoding="utf-8")
+                self._send_json({"shortlist": syms})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if parsed.path == "/api/interested":
+            try:
+                data = self._read_json()
+                syms = [s for s in data.get("interested", []) if s in ss.NIFTY_50_SYMBOLS]
+                INTERESTED_FILE.write_text(json.dumps(syms, indent=2), encoding="utf-8")
+                self._send_json({"interested": syms})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
+
+
+def prewarm_cache() -> None:
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for sym in ss.NIFTY_50_SYMBOLS:
+            pool.submit(_bg_refresh, sym, "1h")
+
+
+def main() -> None:
+    port = int(os.environ.get("PORT") or os.environ.get("STOCK_PORT", "8766"))
+    host = os.environ.get("HOST", "0.0.0.0" if "PORT" in os.environ else "127.0.0.1")
+    threading.Thread(target=prewarm_cache, daemon=True).start()
+    server = ThreadingHTTPServer((host, port), StockTerminalHandler)
+    print(f"Nifty 50 Stock Terminal running at http://{host}:{port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nShutting down.")
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

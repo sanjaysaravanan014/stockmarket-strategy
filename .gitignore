@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.env
+stock_scan_shortlist.json
+stock_user_shortlist.json
+stock_interested.json
+.DS_Store
