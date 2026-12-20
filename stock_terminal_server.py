@@ -21,7 +21,7 @@ from pathlib import Path
 import uuid
 
 import stock_scanner as ss
-from mother_scanner import MOTHER_TF, active_mother
+from mother_scanner import MOTHER_TF, active_mother, mother_snapshot
 
 ROOT = Path(__file__).resolve().parent
 SCAN_FILE = ROOT / "stock_scan_shortlist.json"
@@ -76,14 +76,15 @@ _MOTHER_LOCK = threading.Lock()
 _MOTHER_CACHE: dict[str, tuple[float, dict]] = {}
 
 
-def scan_mothers(tf: str, force: bool = False) -> dict:
+def scan_mothers(tf: str, force: bool = False, watch: bool = False) -> dict:
     requested = time.monotonic()
     if tf != MOTHER_TF:
         raise ValueError("Mother scanner supports only 1h")
+    ttl = 45 if watch else CACHE_TTL_SEC
     with _MOTHER_LOCK:
         cached = _MOTHER_CACHE.get(tf)
         if cached and (cached[0] >= requested or
-                       (not force and requested - cached[0] < CACHE_TTL_SEC)):
+                       (not force and requested - cached[0] < ttl)):
             return cached[1]
         now = datetime.now(timezone.utc)
 
@@ -96,22 +97,28 @@ def scan_mothers(tf: str, force: bool = False) -> dict:
                 else:
                     candles = _refresh_candles(symbol, tf)
                 if not candles:
-                    return symbol, None, False
-                pattern = active_mother(candles, tf, now)
-                return symbol, pattern, True
+                    return symbol, None, [], False
+                pattern, events = mother_snapshot(candles, now)
+                return symbol, pattern, events, True
             except Exception:
-                return symbol, None, False
+                return symbol, None, [], False
 
-        matches, unavailable = [], []
+        matches, unavailable, breakouts = [], [], []
         with ThreadPoolExecutor(max_workers=8) as pool:
-            for symbol, pattern, ok in pool.map(check, ss.NIFTY_50_SYMBOLS):
+            for symbol, pattern, events, ok in pool.map(check, ss.NIFTY_50_SYMBOLS):
+                for event in events:
+                    breakouts.append({"symbol": symbol, "display_name": ss.display_symbol(symbol),
+                                      **event})
                 if not ok:
                     unavailable.append(symbol)
                 elif pattern:
                     matches.append({"symbol": symbol, "display_name": ss.display_symbol(symbol),
                                     **pattern})
         matches.sort(key=lambda row: (-row["count"], row["symbol"]))
+        breakouts.sort(key=lambda event: event["bar_time"], reverse=True)
         result = {"tf": tf, "matches": matches, "unavailable": unavailable,
+                  "checked": [symbol for symbol in ss.NIFTY_50_SYMBOLS if symbol not in unavailable],
+                  "breakouts": breakouts,
                   "total": len(ss.NIFTY_50_SYMBOLS), "scanned_at": now.isoformat()}
         _MOTHER_CACHE[tf] = (time.monotonic(), result)
         return result
@@ -211,7 +218,8 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
             if tf != MOTHER_TF:
                 self._send_json({"error": "Mother scanner supports only 1h"}, HTTPStatus.BAD_REQUEST)
                 return
-            self._send_json(scan_mothers(tf, (qs.get("force") or ["0"])[0] == "1"))
+            self._send_json(scan_mothers(tf, force=qs.get("force") == ["1"],
+                                          watch=qs.get("watch") == ["1"]))
             return
 
         if parsed.path == "/api/scan":

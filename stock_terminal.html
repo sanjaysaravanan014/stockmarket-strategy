@@ -1221,6 +1221,30 @@
       overflow-y: auto;
       font-size: 12px;
     }
+    #alertModal .modal { max-height:90dvh; overflow:auto; }
+    #alertModal .modal > * { flex-shrink:0; }
+    #alertModal input, #alertModal select { min-width:0; }
+    .mother-watch { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+    .mother-watch label { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; }
+    #motherHistory { overflow:auto; max-height:180px; font-size:11px; color:var(--muted); }
+    #motherWatchStatus, .watch-note { font-size:11px; color:var(--muted); }
+    .breakout-item, #motherBanner button {
+      background:transparent; border:0; color:var(--text); font:inherit;
+      padding:8px; cursor:pointer; text-align:left; display:grid; gap:4px;
+    }
+    .breakout-item { border-bottom:1px solid var(--border); width:100%; }
+    .breakout-item:hover { background:var(--hover); }
+    .breakout-item span, #motherBannerDetail { color:var(--muted); font-size:11px; }
+    #motherBanner {
+      position:fixed; z-index:97; right:12px; top:calc(var(--header-height,48px) + 8px);
+      max-width:calc(100vw - 24px); display:flex; align-items:center; gap:6px;
+      background:var(--surface); border:1px solid var(--border); border-radius:12px;
+      padding:6px; font-size:12px; box-shadow:0 5px 20px #0002;
+    }
+    #motherBanner.high, .breakout-item.high { border-left:3px solid var(--green); }
+    #motherBanner.low, .breakout-item.low { border-left:3px solid var(--red); }
+    #hdr-price.has-breakout::after { content:""; display:inline-block; width:6px; height:6px;
+      margin-left:4px; border-radius:50%; background:#e65038; }
     .alert-row {
       display: flex;
       align-items: center;
@@ -1692,6 +1716,11 @@
     </div>
   </div>
 
+  <div id="motherBanner" role="alert" hidden>
+    <button id="motherBannerOpen"><strong id="motherBannerTitle"></strong><span id="motherBannerDetail"></span></button>
+    <button id="motherBannerClose" aria-label="Dismiss breakout alert">✕</button>
+  </div>
+
   <!-- Price Alerts Modal -->
   <div class="modal-backdrop" id="alertModal" hidden>
     <div class="modal">
@@ -1709,6 +1738,14 @@
       </div>
       <input id="alertNoteInput" type="text" placeholder="Optional note (e.g. Prev MS retest)..." />
       <button class="pill-btn solid" id="alertSaveBtn" style="justify-content:center; padding:8px">Add Alert</button>
+      <div class="mother-watch">
+        <label><input type="checkbox" id="motherWatchToggle" checked>Mother 3+ · 1h alerts</label>
+        <button class="pill-btn" id="motherDesktop">Desktop alerts</button>
+      </div>
+      <div class="watch-note">All Nifty 50 stocks · Checks every minute during market hours while open. Quotes may be delayed.</div>
+      <div id="motherWatchStatus" role="status"></div>
+      <strong style="font-size:12px">Recent mother breakouts</strong>
+      <div id="motherHistory"></div>
       <div id="alertList" style="max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; border-top:1px solid var(--border); padding-top:8px;"></div>
     </div>
   </div>
@@ -2388,6 +2425,7 @@
         const data = await res.json();
         if (request === state.motherRequest && data.tf === tf && Array.isArray(data.matches)) {
           state.motherScan = data;
+          acceptMotherSnapshot(data);
         }
       } catch {
         // A failed request is distinct from a successful scan with no matches.
@@ -3084,6 +3122,155 @@
       a.click();
     };
 
+    // Mother alerts follow the full hourly scan, independent of the selected tab.
+    const breakoutWatch = {
+      enabled: readPreference("mother_alerts") !== "off",
+      desktop: readPreference("mother_desktop") === "on",
+      history: [],
+      seen: new Set(),
+      initialized: new Set(),
+      pending: false,
+      latest: 0,
+      status: "Checking hourly setups…",
+      dismissTimer: null,
+    };
+    const eventKey = e => [e.symbol, e.mother_time, e.side].join("|");
+    const rupees = n => "₹" + Number(n).toFixed(2);
+    const breakoutTitle = e => e.display_name + " · 1h · " +
+      (e.side === "high" ? "Above mother high " : "Below mother low ") + rupees(e.level);
+    const istTime = t => new Date(t).toLocaleString("en-IN", {
+      timeZone:"Asia/Kolkata", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"
+    });
+
+    function renderBreakoutHistory() {
+      const box = byId("motherHistory");
+      box.replaceChildren();
+      byId("motherWatchStatus").textContent = breakoutWatch.enabled
+        ? breakoutWatch.status : "Automatic checks paused in this browser.";
+      byId("motherWatchToggle").checked = breakoutWatch.enabled;
+      byId("motherDesktop").disabled = !breakoutWatch.enabled || !("Notification" in window);
+      byId("motherDesktop").textContent = breakoutWatch.desktop ? "Mute desktop" : "Desktop alerts";
+      if (!breakoutWatch.history.length) box.textContent = "No recent breakouts.";
+      for (const e of breakoutWatch.history) {
+        const row = document.createElement("button");
+        row.className = "breakout-item " + e.side;
+        const title = document.createElement("strong");
+        title.textContent = breakoutTitle(e);
+        const details = document.createElement("span");
+        details.textContent = istTime(e.bar_time * 1000) + " IST bar · " + e.side + " " +
+          rupees(e.price) + " · " + e.count + " inside";
+        row.append(title, details);
+        row.onclick = () => {
+          byId("alertModal").hidden = true;
+          mobileView("chart");
+          loadChart(e.symbol, "1h");
+        };
+        box.appendChild(row);
+      }
+    }
+
+    function notifyBreakouts(events) {
+      const first = events[0];
+      const heading = breakoutTitle(first);
+      const details = events.length > 1 ? "+" + (events.length - 1) + " more · View alerts"
+        : "Bar " + first.side + " " + rupees(first.price) + " · View alerts";
+      const banner = byId("motherBanner");
+      banner.className = first.side;
+      byId("motherBannerTitle").textContent = heading;
+      byId("motherBannerDetail").textContent = details;
+      banner.hidden = false;
+      clearTimeout(breakoutWatch.dismissTimer);
+      breakoutWatch.dismissTimer = setTimeout(() => { banner.hidden = true; }, 15000);
+      byId("hdr-price").classList.add("has-breakout");
+      if (breakoutWatch.desktop && "Notification" in window && Notification.permission === "granted") {
+        try {
+          const notice = new Notification(heading, {body: details, tag: eventKey(first)});
+          notice.onclick = () => { window.focus(); byId("btn-alerts").click(); notice.close(); };
+        } catch { /* In-app alerts remain available on mobile. */ }
+      }
+    }
+
+    function acceptMotherSnapshot(data) {
+      if (data.tf !== "1h" || !Array.isArray(data.breakouts)) return;
+      const stamp = Date.parse(data.scanned_at);
+      if (!Number.isFinite(stamp) || stamp < breakoutWatch.latest) return;
+      breakoutWatch.latest = stamp;
+      const unavailable = new Set(data.unavailable);
+      const known = new Map(breakoutWatch.history.map(e => [eventKey(e), e]));
+      const fresh = [];
+      for (const event of data.breakouts) {
+        const id = eventKey(event);
+        if (!breakoutWatch.seen.has(id) && breakoutWatch.enabled && breakoutWatch.initialized.has(event.symbol)) {
+          fresh.push(event);
+        }
+        breakoutWatch.seen.add(id);
+        known.set(id, event);
+      }
+      // First successful check is a baseline. Historical bars should not set off alarms.
+      if (breakoutWatch.enabled) {
+        for (const symbol of data.checked || []) breakoutWatch.initialized.add(symbol);
+      }
+      breakoutWatch.history = [...known.values()].sort((a,b) => b.bar_time - a.bar_time).slice(0,100);
+      breakoutWatch.status = (data.total - unavailable.size) + "/" + data.total + " checked · " + istTime(stamp) + " IST";
+      if (fresh.length) notifyBreakouts(fresh);
+      renderBreakoutHistory();
+    }
+
+    async function checkMotherAlerts(initial = false) {
+      if (!breakoutWatch.enabled || breakoutWatch.pending || state.motherBusy) return;
+      const ist = new Date(Date.now() + 330 * 60000);
+      const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+      if (!initial && ([0,6].includes(ist.getUTCDay()) || minutes < 555 || minutes > 955)) return;
+      if (!initial && Date.now() - breakoutWatch.latest < 45000) return;
+      breakoutWatch.pending = true;
+      try {
+        const response = await fetch("/api/mothers?tf=1h&watch=1");
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (!breakoutWatch.enabled || state.motherBusy || Date.parse(data.scanned_at) < breakoutWatch.latest) return;
+        acceptMotherSnapshot(data);
+        if (state.tab === "mothers") {
+          state.motherScan = data;
+          updateScanStatus();
+          renderSidebar();
+          // Never reset the user's chart zoom or interrupt a drawing on a timer.
+          if (state.mother && !data.unavailable.includes(state.symbol) &&
+              !data.matches.some(m => m.symbol === state.symbol && m.time === state.mother.time)) {
+            state.mother = null;
+            drawMsOverlay();
+          }
+        }
+      } catch {
+        breakoutWatch.status = "Check failed · Retrying during market hours";
+        renderBreakoutHistory();
+      } finally { breakoutWatch.pending = false; }
+    }
+
+    byId("motherWatchToggle").onchange = e => {
+      breakoutWatch.enabled = e.target.checked;
+      remember("mother_alerts", breakoutWatch.enabled ? "on" : "off");
+      breakoutWatch.initialized.clear();
+      if (breakoutWatch.enabled) checkMotherAlerts(true);
+      else byId("motherBanner").hidden = true;
+      renderBreakoutHistory();
+    };
+    byId("motherDesktop").onclick = async () => {
+      if (breakoutWatch.desktop) breakoutWatch.desktop = false;
+      else {
+        try { breakoutWatch.desktop = await Notification.requestPermission() === "granted"; }
+        catch { breakoutWatch.desktop = false; }
+        if (!breakoutWatch.desktop) breakoutWatch.status = "Desktop alerts unavailable · In-app alerts remain on";
+      }
+      remember("mother_desktop", breakoutWatch.desktop ? "on" : "off");
+      renderBreakoutHistory();
+    };
+    byId("motherBannerOpen").onclick = () => byId("btn-alerts").click();
+    byId("motherBannerClose").onclick = () => { byId("motherBanner").hidden = true; };
+    setInterval(checkMotherAlerts, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkMotherAlerts();
+    });
+
     // Price Alerts Modal
     async function loadAlerts() {
       try {
@@ -3124,6 +3311,9 @@
       const last = state.bars[state.bars.length - 1];
       document.getElementById("alertModalTitle").textContent = `Price Alerts — ${state.symbol.replace(/\.NS$/, "")}`;
       document.getElementById("alertPriceInput").value = last ? last.close.toFixed(2) : "";
+      byId("motherBanner").hidden = true;
+      byId("hdr-price").classList.remove("has-breakout");
+      renderBreakoutHistory();
       document.getElementById("alertModal").hidden = false;
       loadAlerts();
     };
@@ -3219,6 +3409,7 @@
         state.journal = Array.isArray(jData.entries) ? jData.entries : [];
         state.alerts = Array.isArray(aData.alerts) ? aData.alerts : [];
       } catch {}
+      checkMotherAlerts(true);
       await runScan(false);
       const firstSym = state.scanData?.setups?.[0]?.symbol || "INFY.NS";
       if (!state.loadSeq) await loadChart(firstSym, state.tf);

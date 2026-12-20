@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import stock_terminal_server as server
-from mother_scanner import active_mother, IST
+from mother_scanner import active_mother, IST, mother_snapshot
 from stock_scanner import Candle
 
 
@@ -61,6 +61,30 @@ class MotherTests(unittest.TestCase):
             self.assertIsNone(active_mother(sample(5), tf, CLOSE))
             with self.assertRaises(ValueError):
                 server.scan_mothers(tf)
+
+    def test_breaks_before_close_even_after_price_returns_inside(self):
+        now = START + timedelta(hours=4, minutes=5)
+        for lo, hi, side, level, price in [(101, 111, "high", 110, 111),
+                                         (99, 109, "low", 100, 99)]:
+            pattern, events = mother_snapshot(sample(3) + [bar(4, lo, hi)], now)
+            self.assertIsNone(pattern)
+            self.assertEqual(events, [{"mother_time": int(START.timestamp()),
+                                       "bar_time": int(bar(4).ts_ms / 1000),
+                                       "side": side, "level": level, "price": price, "count": 3}])
+
+    def test_ignore_touches_unqualified_and_future_breaks(self):
+        for candles in [sample(3), sample(3) + [bar(4, 100, 110)],
+                        sample(2) + [bar(3, 95, 112)],
+                        sample(3) + [bar(25, 98, 115, 15)]]:
+            self.assertEqual(mother_snapshot(candles, CLOSE)[1], [])
+        self.assertEqual(mother_snapshot(sample(3) + [bar(4, 99, 111)],
+                                         START + timedelta(hours=3, minutes=59))[1], [])
+
+    def test_no_repeat_and_both_extremes(self):
+        candles = sample(3) + [bar(4, 99, 111), bar(5, 98, 112)]
+        _, events = mother_snapshot(candles, CLOSE)
+        self.assertEqual([e["side"] for e in events], ["high", "low"])
+        self.assertTrue(all(e["bar_time"] == bar(4).ts_ms // 1000 for e in events))
 
     def test_isolated_scan_and_partial_failure(self):
         def fetch(symbol, tf):
