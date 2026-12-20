@@ -21,6 +21,7 @@ from pathlib import Path
 import uuid
 
 import stock_scanner as ss
+from mother_scanner import active_mother
 
 ROOT = Path(__file__).resolve().parent
 SCAN_FILE = ROOT / "stock_scan_shortlist.json"
@@ -68,6 +69,50 @@ def fetch_chart_candles(symbol: str, tf: str, use_cache: bool = True) -> list[ss
                     threading.Thread(target=_bg_refresh, args=(symbol, tf), daemon=True).start()
                 return hit[1]
     return _refresh_candles(symbol, tf)
+
+
+# The mother scan has its own result cache and never writes the strategy shortlist.
+_MOTHER_LOCKS = {tf: threading.Lock() for tf in ss.CHART_TIMEFRAMES}
+_MOTHER_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def scan_mothers(tf: str, force: bool = False) -> dict:
+    requested = time.monotonic()
+    with _MOTHER_LOCKS[tf]:
+        cached = _MOTHER_CACHE.get(tf)
+        if cached and (cached[0] >= requested or
+                       (not force and requested - cached[0] < CACHE_TTL_SEC)):
+            return cached[1]
+        now = datetime.now(timezone.utc)
+
+        def check(symbol):
+            try:
+                with _CACHE_LOCK:
+                    hit = _CANDLE_CACHE.get((symbol, tf))
+                if not force and hit and requested - hit[0] < CACHE_TTL_SEC:
+                    candles = hit[1]
+                else:
+                    candles = _refresh_candles(symbol, tf)
+                if not candles:
+                    return symbol, None, False
+                pattern = active_mother(candles, tf, now)
+                return symbol, pattern, True
+            except Exception:
+                return symbol, None, False
+
+        matches, unavailable = [], []
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for symbol, pattern, ok in pool.map(check, ss.NIFTY_50_SYMBOLS):
+                if not ok:
+                    unavailable.append(symbol)
+                elif pattern:
+                    matches.append({"symbol": symbol, "display_name": ss.display_symbol(symbol),
+                                    **pattern})
+        matches.sort(key=lambda row: (-row["count"], row["symbol"]))
+        result = {"tf": tf, "matches": matches, "unavailable": unavailable,
+                  "total": len(ss.NIFTY_50_SYMBOLS), "scanned_at": now.isoformat()}
+        _MOTHER_CACHE[tf] = (time.monotonic(), result)
+        return result
 
 
 def run_full_scan(tf: str = "1h") -> dict:
@@ -159,6 +204,14 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
             self._send_html(HTML_FILE)
             return
 
+        if parsed.path == "/api/mothers":
+            tf = (qs.get("tf") or ["1h"])[0]
+            if tf not in ss.CHART_TIMEFRAMES:
+                self._send_json({"error": "Unsupported timeframe"}, HTTPStatus.BAD_REQUEST)
+                return
+            self._send_json(scan_mothers(tf, (qs.get("force") or ["0"])[0] == "1"))
+            return
+
         if parsed.path == "/api/scan":
             tf = (qs.get("tf") or ["1h"])[0]
             if tf not in ss.CHART_TIMEFRAMES:
@@ -242,6 +295,7 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
                     "display_name": ss.display_symbol(symbol),
                     "tf": tf,
                     "bars": bars[-220:],
+                    "mother": active_mother(ordered, tf, datetime.now(timezone.utc)),
                     "ema10": ema10_pts[-220:],
                     "ema20": ema20_pts[-220:],
                     "ema50": ema50_pts[-220:],

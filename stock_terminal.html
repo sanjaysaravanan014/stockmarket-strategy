@@ -687,6 +687,20 @@
       flex-shrink: 0;
       transition: background 0.12s, color 0.12s, border-color 0.12s;
     }
+    .tab-btn[data-tab="mothers"] { width:auto; padding:0 10px; border-radius:999px; }
+    .mother-info { padding:7px 6px; font-size:11px; color:var(--muted); line-height:1.5; }
+    .mother-range { display:block; font-size:10px; font-weight:500; color:var(--muted); margin-top:3px; }
+    .mother-count { background:var(--active); color:var(--accent); }
+    .mother-zone {
+      position:absolute; border:1px solid var(--blue); border-radius:3px;
+      background:color-mix(in srgb, var(--blue) 9%, transparent);
+    }
+    .mother-zone span {
+      position:absolute; bottom:calc(100% + 4px); left:0;
+      color:var(--text); background:var(--surface); border:1px solid var(--border);
+      border-radius:5px; padding:2px 5px; font-size:10px; font-weight:600; white-space:nowrap;
+    }
+    .mother-zone.below span { bottom:auto; top:calc(100% + 4px); }
     .tab-btn:hover { border-color: var(--muted); }
     .tab-btn.active { background: var(--accent); color: var(--surface); border-color: var(--accent); }
     .tab-btn.star-tab { color: #ff4d4f; }
@@ -1519,6 +1533,7 @@
           </button>
           <button class="tab-btn active" data-tab="setups" title="Scanned Setups">S</button>
         <button class="tab-btn" data-tab="entries" title="Phase 2 Entry Signals">E</button>
+          <button class="tab-btn" data-tab="mothers" title="Mother candle with 4 or more inside candles">Mother 4+</button>
           <button class="tab-btn" data-tab="all" title="All Nifty 50">All</button>
         </div>
         <div class="search-row">
@@ -1714,6 +1729,12 @@
       bars: [],
       setup: null,
       visibleSymbols: [],
+      mother: null,
+      motherScan: null,
+      motherRequest: 0,
+      motherBusy: false,
+      scanBusy: false,
+      scanMeta: "—",
       loadSeq: 0,
       chartAbort: null,
       adxByTime: new Map(),
@@ -1891,9 +1912,32 @@
       renderDrawings();
     }
 
+    function drawMotherRange() {
+      const m = state.mother;
+      if (!m || !state.bars.length) return;
+      const ts = chart.timeScale();
+      const first = ts.timeToCoordinate(m.time);
+      const last = ts.timeToCoordinate(m.last_time);
+      const top = candleSeries.priceToCoordinate(m.high);
+      const bottom = candleSeries.priceToCoordinate(m.low);
+      if ([first, last, top, bottom].includes(null)) return;
+      const halfBar = ts.options().barSpacing / 2;
+      const zone = document.createElement("div");
+      zone.className = "mother-zone" + (top < 26 ? " below" : "");
+      zone.style.left = (first - halfBar) + "px";
+      zone.style.top = top + "px";
+      zone.style.width = Math.max(1, last - first + 2 * halfBar) + "px";
+      zone.style.height = Math.max(1, bottom - top) + "px";
+      const label = document.createElement("span");
+      label.textContent = `Mother · ${m.count} inside`;
+      zone.appendChild(label);
+      msOverlay.appendChild(zone);
+    }
+
     function drawMsOverlay() {
       msOverlay.innerHTML = "";
       if (!state.autoOverlay) return;
+      if (state.tab === "mothers") drawMotherRange();
       const setup = state.setup;
       if (!setup || !state.bars.length) return;
       const ts = chart.timeScale();
@@ -2197,7 +2241,10 @@
       state.chartAbort = ctrl;
 
       state.symbol = symbol;
+      const changedTf = state.tf !== tf;
       state.tf = tf;
+      state.mother = null;
+      if (changedTf && state.tab === "mothers") runMotherScan();
       setDrawTool("cursor");
       state.setup = null;
       msOverlay.replaceChildren();
@@ -2227,6 +2274,7 @@
       byId("btn-accept").disabled = byId("btn-reject").disabled = false;
       state.bars = data.bars;
       state.setup = data.setup || null;
+      state.mother = data.mother || null;
       state.closeByTime = new Map(state.bars.map((b) => [b.time, b.close]));
       state.adxByTime = new Map((data.adx14 || []).map((p) => [p.time, p.value]));
 
@@ -2296,23 +2344,98 @@
     }
 
     async function runScan(force = false) {
-      const btn = document.getElementById("btn-scan");
-      const meta = document.getElementById("scan-meta");
-      btn.disabled = true;
-      btn.textContent = "Scanning…";
+      state.scanBusy = true;
+      updateScanStatus();
       try {
         const res = await fetch(`/api/scan?tf=1h&force=${force ? 1 : 0}`);
         const data = await res.json();
         state.scanData = data;
         renderSidebar();
         const t = data.scanned_at ? new Date(data.scanned_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }) : "";
-        meta.textContent = `${data.setup_count} · ${t}`;
+        state.scanMeta = `${data.setup_count} · ${t}`;
       } catch {
-        meta.textContent = "Error";
+        state.scanMeta = "Error";
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Scan";
+        state.scanBusy = false;
+        updateScanStatus();
       }
+    }
+
+    function updateScanStatus() {
+      const mothers = state.tab === "mothers";
+      const busy = mothers ? state.motherBusy : state.scanBusy;
+      const result = state.motherScan;
+      byId("btn-scan").disabled = busy;
+      byId("btn-scan").textContent = busy ? "Scanning…" : "Scan";
+      byId("scan-meta").textContent = mothers
+        ? `${state.tf} · ${busy ? "Scanning…" : result ? result.matches.length + " matches" : "Error"}`
+        : state.scanMeta;
+    }
+
+    async function runMotherScan(force = false) {
+      const request = ++state.motherRequest;
+      const tf = state.tf;
+      state.motherBusy = true;
+      state.motherScan = null;
+      updateScanStatus();
+      renderSidebar();
+      try {
+        const res = await fetch(`/api/mothers?tf=${encodeURIComponent(tf)}&force=${force ? 1 : 0}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (request === state.motherRequest && data.tf === tf && Array.isArray(data.matches)) {
+          state.motherScan = data;
+        }
+      } catch {
+        // A failed request is distinct from a successful scan with no matches.
+      } finally {
+        if (request === state.motherRequest) {
+          state.motherBusy = false;
+          if (state.tab === "mothers" && state.tf === tf) {
+            updateScanStatus();
+            renderSidebar();
+            if (force && state.motherScan) loadChart(state.symbol, tf);
+          }
+        }
+      }
+    }
+
+    function renderMothers(container) {
+      const data = state.motherScan;
+      state.visibleSymbols = [];
+      container.replaceChildren();
+      const info = document.createElement("div");
+      info.className = "mother-info";
+      container.appendChild(info);
+      if (!data) {
+        info.textContent = state.motherBusy ? `Checking Nifty 50 · ${state.tf}…` : "Scan failed. Press Scan to retry.";
+        return;
+      }
+      const checked = data.total - data.unavailable.length;
+      info.textContent = `${checked}/${data.total} checked · 4+ closed candles strictly inside one mother’s high and low, including wicks.`;
+      if (data.unavailable.length) info.textContent += ` ${data.unavailable.length} unavailable.`;
+      if (!checked) return;
+      const query = state.search.trim().toLowerCase();
+      const rows = data.matches.filter(m => m.display_name.toLowerCase().includes(query));
+      if (!rows.length) {
+        info.textContent += query ? " No matching stocks." : " No active patterns.";
+        return;
+      }
+      state.visibleSymbols = rows.map(m => m.symbol);
+      for (const m of rows) {
+        const row = createStockRow(m);
+        const range = document.createElement("span");
+        range.className = "mother-range";
+        range.textContent = `₹${m.low.toFixed(2)} – ₹${m.high.toFixed(2)}`;
+        row.querySelector(".wl-sym").appendChild(range);
+        const count = document.createElement("span");
+        count.className = "pill mother-count";
+        count.textContent = `${m.count} inside`;
+        row.querySelector(".tf").before(count);
+        row.title = "Mother · " + new Date(m.time * 1000).toLocaleString("en-IN", {timeZone:"Asia/Kolkata"});
+        container.appendChild(row);
+      }
+      container.querySelector(".selected")?.scrollIntoView({ block:"nearest" });
     }
 
     function createStockRow({symbol, display_name, setup}) {
@@ -2349,6 +2472,7 @@
 
     function renderSidebar() {
       const container = document.getElementById("sidebar-list");
+      if (state.tab === "mothers") return renderMothers(container);
       if (!state.scanData) {
         container.innerHTML = `<div class="empty-msg">Loading Nifty 50...</div>`;
         return;
@@ -2521,6 +2645,9 @@
     document.querySelectorAll(".tab-btn").forEach((b) => {
       b.onclick = () => {
         state.tab = b.dataset.tab;
+        drawMsOverlay();
+        if (state.tab === "mothers") runMotherScan();
+        else updateScanStatus();
         document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
         renderSidebar();
       };
@@ -2529,7 +2656,8 @@
       state.search = e.target.value;
       renderSidebar();
     };
-    document.getElementById("btn-scan").onclick = () => runScan(true);
+    document.getElementById("btn-scan").onclick = () =>
+      state.tab === "mothers" ? runMotherScan(true) : runScan(true);
     document.getElementById("btn-reset").onclick = () => {
       chart.priceScale("right").applyOptions({ autoScale: true });
       chart.timeScale().fitContent();
@@ -3081,7 +3209,7 @@
       } catch {}
       await runScan(false);
       const firstSym = state.scanData?.setups?.[0]?.symbol || "INFY.NS";
-      await loadChart(firstSym, "1h");
+      if (!state.loadSeq) await loadChart(firstSym, state.tf);
     })();
   </script>
   <!-- TradingView-Style Fib Settings Modal -->
