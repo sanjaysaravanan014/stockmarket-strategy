@@ -111,9 +111,6 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     }
-    [data-theme="ara"] header #btn-adx {
-      color: #1d1f23;
-    }
     [data-theme="ara"] header #pairTitle,
     [data-theme="ara"] header .pair-badge {
       background: #ffffff;
@@ -1007,25 +1004,38 @@
 
     /* Stock chart layers and review controls */
     .chart-card { display:flex; flex-direction:column; }
-    .pill-btn.active-pill { background:var(--active); color:var(--accent); }
     #draw-canvas { touch-action:none; }
     .settings-pop { max-height:calc(100dvh - 98px); overflow:auto; }
     .wl-left { min-width:0; }
     .wl-sym { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; }
     .wl-right { flex-shrink:0; }
     .fav-bar { overflow-x:auto; }
-    .fav-btn,.fav-sep { flex-shrink:0; }
-    .decision-row { flex:1; }
-    .decision-row button { border-radius:999px; }
+    .fav-btn { flex-shrink:0; }
+    #hdr-price { font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #hdr-sym { max-width:170px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #bot-dir { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0; }
+    #setupCardBody .decision-row { display:flex; gap:4px; flex-shrink:0; }
+    #setupCardBody button { padding:6px 9px; border-radius:999px; line-height:1.1; font-size:11.5px; }
+    #btn-interested.active { background:var(--active); color:var(--accent); border-color:var(--accent); }
+    #setupCardBody .btn-acc, #setupCardBody .btn-rej { background:var(--surface); border-color:var(--border); color:var(--text); }
+    #setupCardBody .btn-acc:hover { color:var(--green); border-color:currentColor; }
+    #setupCardBody .btn-rej:hover { color:var(--red); border-color:currentColor; }
+    .flag-btn { flex-shrink:0; position:relative; }
+    .flag-btn::after { content:""; position:absolute; inset:-9px -5px; }
+    .wl-sig { font-size:9px; padding:1px 4px; }
+    .wl-sig.bull { background:rgba(11,135,91,.12); color:var(--green); }
+    .wl-sig.bear { background:rgba(217,45,32,.12); color:var(--red); }
+    .wl-right .bull { color:var(--green); }
+    .wl-right .bear { color:var(--red); }
+    .chart-credit { font-size:11px; color:var(--muted); margin-top:auto; }
     .sidebar { overflow-y:auto; }
     .scanner-card { min-height:160px; }
-    .pos-size-card .wl-card-top { gap:4px; flex-wrap:wrap; }
-    .pos-size-card .wl-card-top > div { flex-wrap:wrap; }
     .pos-settings label { display:flex; align-items:center; gap:8px; }
     .fb-drawer { z-index:80; }
     @media(max-width:768px) {
-      .h-left,.h-right { flex:auto; justify-content:space-between; }
-      .h-right { width:100%; }
+      #hdr-price { padding-inline:6px; }
+      #setupCardBody button { padding-inline:7px; }
+      .settings-pop { top:var(--header-height, 106px); max-height:calc(100dvh - var(--header-height, 106px) - 8px); }
       .fb-drawer { display:flex; height:auto; }
       body[data-mob-view="watchlist"] .workspace.sidebar-collapsed aside { width:100%; display:flex; }
       #adx-pane { max-height:20dvh; }
@@ -1043,6 +1053,7 @@
       pointer-events: none;
     }
     #ms-overlay {
+      clip-path: inset(0 68px 28px 0);
       position: absolute;
       inset: 0;
       pointer-events: none;
@@ -1055,45 +1066,6 @@
       border: 1.5px solid var(--purple-border);
       border-radius: 3px;
     }
-    .ms-label {
-      position: absolute;
-      top: -17px;
-      left: 4px;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--purple);
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      padding: 1px 5px;
-      border-radius: 4px;
-      white-space: nowrap;
-    }
-
-    .chart-legend {
-      position: absolute;
-      top: 8px;
-      left: 10px;
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-width: calc(100% - 84px);
-    }
-    .legend-line {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      background: color-mix(in srgb, var(--surface) 80%, transparent);
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-    .ema-tag { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-
     #adx-pane {
       position: relative;
       height: 112px;
@@ -1126,42 +1098,9 @@
     }
     .adx-hide-btn:hover { color: var(--text); }
 
-    .wl-group-hdr {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      padding: 6px 4px 2px;
-    }
     .wl-flag { font-size: 11px; color: var(--muted); flex-shrink: 0; }
     .wl-flag.bull { color: var(--green); }
     .wl-flag.bear { color: var(--red); }
-    .wl-sig {
-      font-size: 9.5px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      color: #ffffff;
-    }
-    .wl-sig.bull { background: var(--green); }
-    .wl-sig.bear { background: var(--red); }
-    .star-btn {
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1;
-    }
-    .star-btn.starred { color: #f59e0b; }
-
-    .wl-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-    }
     .dir-pill {
       font-size: 10px;
       font-weight: 700;
@@ -1171,43 +1110,9 @@
     .dir-pill.bull { background: rgba(11, 135, 91, 0.14); color: var(--green); }
     .dir-pill.bear { background: rgba(217, 45, 32, 0.14); color: var(--red); }
     .dir-pill.muted { background: var(--hover); color: var(--muted); }
-    .btn-interested {
-      width: 100%;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid color-mix(in srgb, var(--blue) 45%, var(--border));
-      background: var(--active);
-      color: var(--blue);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .btn-interested:hover { filter: brightness(0.97); }
-    .btn-interested.active {
-      background: #f59e0b;
-      border-color: #d97706;
-      color: #14171f;
-    }
     .empty-msg { text-align: center; color: var(--muted); font-size: 11.5px; padding: 24px 10px; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
-    /* Decision buttons matching Forex Terminal */
-    .decision-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.25fr;
-      gap: 6px;
-    }
-    .btn-acc { background: rgba(11, 135, 91, 0.12); color: var(--green); border: 1px solid rgba(11, 135, 91, 0.3); padding: 7px 4px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .btn-rej { background: rgba(217, 45, 32, 0.10); color: var(--red); border: 1px solid rgba(217, 45, 32, 0.3); padding: 7px 4px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .btn-acc:hover, .btn-rej:hover { filter: brightness(0.95); }
-    .btn-interested {
-      padding: 7px 4px;
-      font-size: 11px;
-      border-radius: 7px;
-    }
-
     /* Modals & Journal Dialog */
     .modal-backdrop {
       position: fixed;
@@ -1371,7 +1276,13 @@
     #fibLevelsList input { min-width:0; }
     @media(max-width:768px) {
       .pair-chip { display:none; }
-      .mob-pair-wheel { width:clamp(82px, 29vw, 120px); }
+      .mob-pair-wheel { width:clamp(82px, 23vw, 108px); }
+    }
+    @media(max-width:360px) {
+      .h-left { flex:1 0 100%; }
+      .h-left .seg-btn { padding-inline:5px; }
+      .mob-pair-wheel { width:82px; }
+      [data-theme="ara"] header .seg-btn { padding-inline:4px; }
     }
     .fb-stat-lbl { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .fc-add-form {
@@ -1516,10 +1427,7 @@
 <body data-theme="emerald">
   <header>
     <div class="h-left">
-      <div class="pair-chip">
-        <span id="hdr-sym">INFY</span>
-        <span id="hdr-price" style="font-variant-numeric:tabular-nums; color:var(--muted); font-weight:600;">—</span>
-      </div>
+      <span class="pair-chip" id="hdr-sym">INFY</span>
       <div class="mob-pair-wheel" id="mobPairWheel" aria-label="Scroll to change stock"></div>
       <div class="tf-pills" id="tf-pills">
         <button class="seg-btn" data-tf="15m">15m</button>
@@ -1527,10 +1435,14 @@
         <button class="seg-btn active" data-tf="1h">1h</button>
         <button class="seg-btn" data-tf="1d">1d</button>
       </div>
-      <button class="pill-btn active-pill" id="btn-adx" title="Hide / Unhide ADX (14, 14)">ADX</button>
+      <div class="tf-pills" role="group" aria-label="Chart indicators">
+        <button class="seg-btn" id="btn-ema" aria-pressed="false" title="Show or hide EMA 10, 20 and 50">EMA</button>
+        <button class="seg-btn" id="btn-adx" aria-pressed="false" title="Show or hide ADX (14, 14)">ADX</button>
+      </div>
     </div>
     <div class="h-right">
       <button class="pill-btn solid" id="btn-scan">Scan</button>
+      <button class="pill-btn" id="hdr-price" title="Last close · Click for price alerts">—</button>
       <button class="pill-btn" id="btn-reset">Reset</button>
       <button class="pill-btn" id="btn-screenshot" title="Copy Screenshot (Ctrl+Shift+S)" aria-label="Copy Screenshot">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -1578,11 +1490,6 @@
 
   <main class="workspace" id="workspace">
     <section class="chart-card" id="chart-card">
-      <div class="chart-legend">
-        <div class="legend-line" style="background:transparent; padding:2px 4px;">
-          <span id="leg-title" style="color:var(--text); font-weight:800; font-size:12.5px;">INFY</span>
-        </div>
-      </div>
       <div id="chart-wrap">
         <div id="ms-overlay"></div>
         <canvas id="draw-canvas"></canvas>
@@ -1645,14 +1552,6 @@
 
           <label>Risk (₹) <input class="pos-input" id="riskAmountInput" type="number" min="0.01" step="any" placeholder="Amount"></label>
         </div>
-        <div class="wl-card-top">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span id="bot-sym">INFY</span>
-            <span style="color:var(--muted); font-weight:600;" id="bot-tf">1h</span>
-            <span class="dir-pill muted" id="bot-dir">—</span>
-          </div>
-          <span id="bot-price" style="font-variant-numeric:tabular-nums;">—</span>
-        </div>
       </section>
     </aside>
   </main>
@@ -1675,10 +1574,11 @@
       <button class="fav-btn" id="draw-clear" title="Clear Drawings"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
     </div>
     <div class="limit-pill-bottom" id="setupCardBody">
+        <span id="bot-dir">No setup</span>
         <div class="decision-row">
           <button class="btn-acc" id="btn-accept">Accept</button>
           <button class="btn-rej" id="btn-reject">Reject</button>
-          <button class="btn-interested" id="btn-interested">☆ Interested</button>
+          <button class="btn-limit" id="btn-interested" title="Pin to Interested">Pin</button>
         </div>
       </div>
   </footer>
@@ -1728,6 +1628,7 @@
         <span>Customize</span>
       </button>
     </nav>
+    <a class="chart-credit" target="_blank" rel="noopener" href="https://www.tradingview.com/">Lightweight Charts™ by TradingView</a>
   </aside>
   <!-- Accept / Reject Reason Modal -->
   <div class="modal-backdrop" id="decisionModal" hidden>
@@ -1836,14 +1737,14 @@
 
     const chart = LightweightCharts.createChart(chartWrap, {
       autoSize: true,
-      layout: { background: { color: "#ffffff" }, textColor: "#14171f" },
+      layout: { background: { color: "#ffffff" }, textColor: "#14171f", attributionLogo: false },
       grid: {
         vertLines: { color: "rgba(0,0,0,0.035)" },
         horzLines: { color: "rgba(0,0,0,0.035)" },
       },
       crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
       rightPriceScale: { borderColor: "#e7e5dd", minimumWidth: 68 },
-      timeScale: { borderColor: "#e7e5dd", timeVisible: true, secondsVisible: false },
+      timeScale: { borderColor: "#e7e5dd", timeVisible: true, secondsVisible: false, rightOffset: 14 },
       localization: {
         timeFormatter: (ts) => new Date(ts * 1000).toLocaleString("en-IN", {
           timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false,
@@ -1868,11 +1769,11 @@
     const adxPane = document.getElementById("adx-pane");
     const adxChart = LightweightCharts.createChart(adxPane, {
       autoSize: true,
-      layout: { background: { color: "#ffffff" }, textColor: "#14171f" },
+      layout: { background: { color: "#ffffff" }, textColor: "#14171f", attributionLogo: false },
       grid: { vertLines: { color: "rgba(0,0,0,0.035)" }, horzLines: { color: "rgba(0,0,0,0.035)" } },
       crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
       rightPriceScale: { borderColor: "#e7e5dd", minimumWidth: 68 },
-      timeScale: { visible: false, borderColor: "#e7e5dd" },
+      timeScale: { visible: false, rightOffset: 14, borderColor: "#e7e5dd" },
     });
     const adxSeries = adxChart.addLineSeries({ color: "#ef4444", lineWidth: 1.4, priceLineVisible: false, lastValueVisible: true });
     adxSeries.createPriceLine({ price: 20, color: "#2962ff", lineWidth: 1.2, lineStyle: LightweightCharts.LineStyle.Solid, axisLabelVisible: true, title: "" });
@@ -1918,9 +1819,20 @@
       }
     });
 
+    function setEmaVisible(visible) {
+      for (const series of [ema10Series, ema20Series, ema50Series]) series.applyOptions({ visible });
+      const button = document.getElementById("btn-ema");
+      button.classList.toggle("active", visible);
+      button.setAttribute("aria-pressed", String(visible));
+      remember("show_ema", visible ? "1" : "0");
+      scheduleOverlayRefresh();
+    }
+
     function setAdxVisible(visible) {
       adxPane.hidden = !visible;
-      document.getElementById("btn-adx").classList.toggle("active-pill", visible);
+      const button = document.getElementById("btn-adx");
+      button.classList.toggle("active", visible);
+      button.setAttribute("aria-pressed", String(visible));
       try { localStorage.setItem("nifty_show_adx", visible ? "1" : "0"); } catch {}
       if (visible) {
         requestAnimationFrame(() => {
@@ -1929,7 +1841,7 @@
           adxChart.priceScale("right").applyOptions({ autoScale: true });
         });
       }
-      requestAnimationFrame(() => { drawMsOverlay(); renderDrawings(); });
+      scheduleOverlayRefresh();
     }
 
     function applyCandleColors() {
@@ -2016,7 +1928,19 @@
       drawCanvas.height = chartWrap.clientHeight;
       renderDrawings();
     }
-    window.addEventListener("resize", () => { drawMsOverlay(); resizeDrawCanvas(); });
+    // Lightweight Charts updates its price scale on the next animation frame.
+    // Reproject drawings after that update, including mobile view and pane changes.
+    let overlayFrame;
+    function scheduleOverlayRefresh() {
+      cancelAnimationFrame(overlayFrame);
+      overlayFrame = requestAnimationFrame(() => {
+        overlayFrame = requestAnimationFrame(() => {
+          if (!chartWrap.clientWidth || !chartWrap.clientHeight) return;
+          resizeDrawCanvas();
+          drawMsOverlay();
+        });
+      });
+    }
 
     function coordToPoint(x, y) {
       const ts = chart.timeScale();
@@ -2277,14 +2201,15 @@
       setDrawTool("cursor");
       state.setup = null;
       msOverlay.replaceChildren();
-      updateBottomCard(null);
+      updateBottomCard();
       byId("btn-accept").disabled = byId("btn-reject").disabled = true;
       document.querySelectorAll("#tf-pills .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.tf === tf));
       renderSidebar();
 
       const shortName = symbol.replace(/\.NS$/, "");
       document.getElementById("hdr-sym").textContent = shortName;
-      document.getElementById("hdr-price").textContent = "…";
+      byId("hdr-price").disabled = true;
+      byId("hdr-price").textContent = "…";
 
       let data;
       try {
@@ -2294,7 +2219,8 @@
         if (!res.ok || data.error || !Array.isArray(data.bars) || !data.bars.length) throw new Error(data.error || "No data");
       } catch (err) {
         if (err.name === "AbortError" || seq !== state.loadSeq) return;
-        document.getElementById("hdr-price").textContent = "Retry";
+        byId("hdr-price").disabled = false;
+        byId("hdr-price").textContent = "Retry";
         return;
       }
 
@@ -2311,8 +2237,9 @@
       adxSeries.setData(data.adx14 || []);
 
       const last = state.bars[state.bars.length - 1];
+      byId("hdr-price").disabled = false;
       document.getElementById("hdr-price").textContent = last ? `₹${last.close.toFixed(2)}` : "—";
-      document.getElementById("leg-title").textContent = data.display_name;
+      document.getElementById("hdr-sym").title = data.display_name;
       const lAdx = data.adx14?.[data.adx14.length - 1]?.value;
       document.getElementById("leg-adx").textContent = lAdx !== undefined ? lAdx.toFixed(2) : "—";
 
@@ -2336,39 +2263,30 @@
         const r = chart.timeScale().getVisibleLogicalRange();
         if (r) adxChart.timeScale().setVisibleLogicalRange(r);
       }
-      updateBottomCard(last ? last.close : null);
-      requestAnimationFrame(() => { drawMsOverlay(); resizeDrawCanvas(); });
+      updateBottomCard();
+      scheduleOverlayRefresh();
       renderSidebar();
     }
 
-    function updateBottomCard(price) {
+    function updateBottomCard() {
       updatePosition();
-      const shortName = state.symbol.replace(/\.NS$/, "");
-      document.getElementById("bot-sym").textContent = shortName;
-      document.getElementById("bot-tf").textContent = state.tf;
-      document.getElementById("bot-price").textContent = price ? `₹${price.toFixed(2)}` : "—";
-
       const dirEl = document.getElementById("bot-dir");
       const s = state.setup;
-      if (s) {
-        dirEl.textContent = s.entry_signal ? `${s.direction.toUpperCase()} · ${s.entry_signal.replace(/_/g, " ")}` : s.direction.toUpperCase();
-        dirEl.className = `dir-pill ${s.direction === "Bullish" ? "bull" : "bear"}`;
-      } else {
-        dirEl.textContent = "NEUTRAL";
-        dirEl.className = "dir-pill muted";
-      }
-
+      dirEl.textContent = s ? (s.entry_signal?.replace(/_/g, " ") || s.direction) : "No setup";
+      dirEl.title = [state.symbol, state.tf, s?.direction, dirEl.textContent].filter(Boolean).join(" · ");
       const btn = document.getElementById("btn-interested");
       const isInt = state.interested.has(state.symbol);
       btn.classList.toggle("active", isInt);
-      btn.textContent = isInt ? "★ Pinned" : "☆ Interested";
+      btn.textContent = isInt ? "Unpin" : "Pin";
+      btn.title = isInt ? "Remove from Interested" : "Pin to Interested";
+      btn.setAttribute("aria-pressed", String(isInt));
     }
 
     async function toggleInterested(symbol = state.symbol, ev = null) {
       if (ev) ev.stopPropagation();
       if (state.interested.has(symbol)) state.interested.delete(symbol);
       else state.interested.add(symbol);
-      updateBottomCard(state.bars[state.bars.length - 1]?.close || null);
+      updateBottomCard();
       renderSidebar();
       await fetch("/api/interested", {
         method: "POST",
@@ -2395,6 +2313,38 @@
         btn.disabled = false;
         btn.textContent = "Scan";
       }
+    }
+
+    function createStockRow({symbol, display_name, setup}) {
+      const pinned = state.interested.has(symbol);
+      const row = document.createElement("div");
+      row.className = `wl-row${symbol === state.symbol ? " selected" : ""}${pinned ? " pinned" : ""}`;
+      row.dataset.symbol = symbol;
+      row.onclick = () => loadChart(symbol, state.tf);
+      row.innerHTML = `
+        <div class="wl-left">
+          <button class="flag-btn star-btn${pinned ? " flagged" : ""}" aria-pressed="${pinned}">
+            <svg width="13" height="11" viewBox="0 0 24 20" fill="${pinned ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2h19l-5 8 5 8H2V2z"/></svg>
+          </button>
+          <strong class="wl-sym"></strong>
+        </div>
+        <div class="wl-right"><span class="pill tf"></span></div>`;
+      const flag = row.querySelector(".flag-btn");
+      flag.title = `${pinned ? "Unpin" : "Pin"} ${display_name}`;
+      flag.onclick = ev => toggleInterested(symbol, ev);
+      row.querySelector(".wl-sym").textContent = display_name;
+      const tf = row.querySelector(".tf");
+      tf.textContent = setup?.timeframe || state.tf;
+      if (setup) {
+        const signal = setup.entry_signal;
+        const badge = document.createElement("span");
+        badge.className = (signal ? "pill wl-sig " : "") + (setup.direction === "Bullish" ? "bull" : "bear");
+        badge.textContent = signal ? (signal === "INSIDE_BAR_BREAK" ? "IB" : signal.slice(0, 3))
+                                   : (setup.direction === "Bullish" ? "↗" : "↘");
+        badge.title = [setup.direction, signal?.replace(/_/g, " ")].filter(Boolean).join(" · ");
+        tf.before(badge);
+      }
+      return row;
     }
 
     function renderSidebar() {
@@ -2424,7 +2374,7 @@
           if (!secStocks.length && !idxMatch) continue;
 
           const hdr = document.createElement("div");
-          hdr.className = "wl-group-hdr";
+          hdr.className = "wl-sec-head";
           hdr.textContent = `${sec.name} · ${secStocks.length}`;
           container.appendChild(hdr);
 
@@ -2453,31 +2403,8 @@
           }
 
           for (const r of secStocks) {
-            const sym = r.symbol;
-            const s = r.setup;
-            const isPinned = state.interested.has(sym);
-            const row = document.createElement("div");
-            row.className = `wl-row${sym === state.symbol ? " selected" : ""}${isPinned ? " pinned" : ""}`;
-            row.dataset.symbol = sym;
-            row.onclick = () => loadChart(sym, state.tf);
-            const dirCls = s ? (s.direction === "Bullish" ? "bull" : "bear") : "";
-            const sigBadge = s?.entry_signal
-              ? `<span class="wl-sig ${dirCls}">${s.entry_signal === "INSIDE_BAR_BREAK" ? "IB" : s.entry_signal.slice(0, 3)}</span>`
-              : "";
-            row.innerHTML = `
-              <div class="wl-left">
-                <span class="wl-flag ${dirCls}">⚑</span>
-                <span class="wl-sym">${r.display_name}</span>
-              </div>
-              <div class="wl-right">
-                ${sigBadge}
-                <span class="pill tf">${s ? s.timeframe : state.tf}</span>
-                <button class="star-btn${isPinned ? " starred" : ""}" title="Pin Interested">${isPinned ? "★" : "☆"}</button>
-              </div>
-            `;
-            row.querySelector(".star-btn").onclick = (ev) => toggleInterested(sym, ev);
-            container.appendChild(row);
-            visible.push(sym);
+            container.appendChild(createStockRow(r));
+            visible.push(r.symbol);
           }
         }
         state.visibleSymbols = visible;
@@ -2545,38 +2472,11 @@
       const appendGroup = (title, list) => {
         if (!list.length) return;
         const hdr = document.createElement("div");
-        hdr.className = "wl-group-hdr";
+        hdr.className = "wl-sec-head";
         hdr.textContent = `${title} · ${list.length}`;
         container.appendChild(hdr);
 
-        for (const r of list) {
-          const sym = r.symbol;
-          const s = r.setup;
-          const isPinned = state.interested.has(sym);
-          const row = document.createElement("div");
-          row.className = `wl-row${sym === state.symbol ? " selected" : ""}${isPinned ? " pinned" : ""}`;
-          row.dataset.symbol = sym;
-          row.onclick = () => loadChart(sym, state.tf);
-
-          const dirCls = s ? (s.direction === "Bullish" ? "bull" : "bear") : "";
-          const sigBadge = s?.entry_signal
-            ? `<span class="wl-sig ${dirCls}">${s.entry_signal === "INSIDE_BAR_BREAK" ? "IB" : s.entry_signal.slice(0, 3)}</span>`
-            : "";
-
-          row.innerHTML = `
-            <div class="wl-left">
-              <span class="wl-flag ${dirCls}">⚑</span>
-              <span class="wl-sym">${r.display_name}</span>
-            </div>
-            <div class="wl-right">
-              ${sigBadge}
-              <span class="pill tf">${s ? s.timeframe : state.tf}</span>
-              <button class="star-btn${isPinned ? " starred" : ""}" title="Pin Interested">${isPinned ? "★" : "☆"}</button>
-            </div>
-          `;
-          row.querySelector(".star-btn").onclick = (ev) => toggleInterested(sym, ev);
-          container.appendChild(row);
-        }
+        for (const r of list) container.appendChild(createStockRow(r));
       };
 
       appendGroup("INTERESTED", pinned);
@@ -2803,7 +2703,7 @@
       byId("posFibTag").textContent = state.tf;
       byId("posDirPill").hidden = !setup;
       byId("posDirPill").className = "pill " + (setup?.direction === "Bullish" ? "buy" : "sell");
-      byId("posDirPill").textContent = setup?.direction || "";
+      byId("posDirPill").textContent = setup?.direction.toUpperCase() || "";
       byId("posRiskVal").textContent = risk > 0 ? money(risk) : "—";
       byId("posStopVal").textContent = valid ? money(stop) : "—";
       byId("lotSizeVal").textContent = valid && risk > 0
@@ -2841,7 +2741,7 @@
     function mobileView(view, tools = false) {
       document.body.dataset.mobView = view;
       document.body.dataset.mobTools = tools ? "1" : "0";
-      byId("mobChartBtn").classList.toggle("active", view === "chart" && !tools);
+      byId("mobChartBtn").classList.toggle("active", view === "chart");
       byId("mobWatchlistBtn").classList.toggle("active", view === "watchlist");
       byId("mobToolsBtn").classList.toggle("active", tools);
     }
@@ -2852,10 +2752,14 @@
     byId("sidebar-list").addEventListener("click", e => {
       if (e.target.closest(".wl-row") && !e.target.closest(".star-btn")) mobileView("chart");
     });
-    new ResizeObserver(() => {
-      resizeDrawCanvas();
-      drawMsOverlay();
-    }).observe(chartWrap);
+    new ResizeObserver(([entry]) => {
+      document.body.style.setProperty("--header-height", entry.target.offsetHeight + "px");
+    }).observe(document.querySelector("header"));
+    new ResizeObserver(scheduleOverlayRefresh).observe(chartWrap);
+    chartWrap.addEventListener("pointerup", scheduleOverlayRefresh);
+    chartWrap.addEventListener("pointermove", e => {
+      if (e.buttons && state.drawTool === "cursor") scheduleOverlayRefresh();
+    });
     function alertAt(x, y) {
       const rect = chartWrap.getBoundingClientRect();
       const price = candleSeries.coordinateToPrice(y - rect.top);
@@ -2889,7 +2793,7 @@
 
     document.getElementById("btn-sidebar").onclick = () => {
       document.getElementById("workspace").classList.toggle("sidebar-collapsed");
-      requestAnimationFrame(() => { drawMsOverlay(); resizeDrawCanvas(); });
+      scheduleOverlayRefresh();
     };
     document.getElementById("btn-interested").onclick = () => toggleInterested(state.symbol);
 
@@ -3105,6 +3009,11 @@
         renderDrawings();
       }
     };
+    byId("hdr-price").onclick = e => {
+      if (e.currentTarget.textContent === "Retry") loadChart(state.symbol, state.tf, true);
+      else byId("btn-alerts").click();
+    };
+    byId("btn-ema").onclick = () => setEmaVisible(!byId("btn-ema").classList.contains("active"));
     document.getElementById("btn-adx").onclick = () => setAdxVisible(adxPane.hidden);
     document.getElementById("adx-close-btn").onclick = () => setAdxVisible(false);
 
@@ -3136,7 +3045,8 @@
     };
 
     try {
-      if (localStorage.getItem("nifty_show_adx") === "0") setAdxVisible(false);
+      setAdxVisible(readPreference("show_adx") === "1");
+      setEmaVisible(readPreference("show_ema") === "1");
       const savedTheme = localStorage.getItem("nifty_theme");
       if (Object.hasOwn(BUILTIN_THEME_DEFS, savedTheme)) state.theme = savedTheme;
       loadPalette(state.theme);
