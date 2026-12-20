@@ -21,7 +21,7 @@ from pathlib import Path
 import uuid
 
 import stock_scanner as ss
-from mother_scanner import active_mother
+from mother_scanner import MOTHER_TF, active_mother
 
 ROOT = Path(__file__).resolve().parent
 SCAN_FILE = ROOT / "stock_scan_shortlist.json"
@@ -72,13 +72,15 @@ def fetch_chart_candles(symbol: str, tf: str, use_cache: bool = True) -> list[ss
 
 
 # The mother scan has its own result cache and never writes the strategy shortlist.
-_MOTHER_LOCKS = {tf: threading.Lock() for tf in ss.CHART_TIMEFRAMES}
+_MOTHER_LOCK = threading.Lock()
 _MOTHER_CACHE: dict[str, tuple[float, dict]] = {}
 
 
 def scan_mothers(tf: str, force: bool = False) -> dict:
     requested = time.monotonic()
-    with _MOTHER_LOCKS[tf]:
+    if tf != MOTHER_TF:
+        raise ValueError("Mother scanner supports only 1h")
+    with _MOTHER_LOCK:
         cached = _MOTHER_CACHE.get(tf)
         if cached and (cached[0] >= requested or
                        (not force and requested - cached[0] < CACHE_TTL_SEC)):
@@ -205,9 +207,9 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/api/mothers":
-            tf = (qs.get("tf") or ["1h"])[0]
-            if tf not in ss.CHART_TIMEFRAMES:
-                self._send_json({"error": "Unsupported timeframe"}, HTTPStatus.BAD_REQUEST)
+            tf = (qs.get("tf") or [MOTHER_TF])[0]
+            if tf != MOTHER_TF:
+                self._send_json({"error": "Mother scanner supports only 1h"}, HTTPStatus.BAD_REQUEST)
                 return
             self._send_json(scan_mothers(tf, (qs.get("force") or ["0"])[0] == "1"))
             return

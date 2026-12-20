@@ -687,6 +687,7 @@
       flex-shrink: 0;
       transition: background 0.12s, color 0.12s, border-color 0.12s;
     }
+    #tf-pills .seg-btn:disabled { opacity:.4; cursor:not-allowed; }
     .tab-btn[data-tab="mothers"] { width:auto; padding:0 10px; border-radius:999px; }
     .mother-info { padding:7px 6px; font-size:11px; color:var(--muted); line-height:1.5; }
     .mother-range { display:block; font-size:10px; font-weight:500; color:var(--muted); margin-top:3px; }
@@ -1533,7 +1534,7 @@
           </button>
           <button class="tab-btn active" data-tab="setups" title="Scanned Setups">S</button>
         <button class="tab-btn" data-tab="entries" title="Phase 2 Entry Signals">E</button>
-          <button class="tab-btn" data-tab="mothers" title="Mother candle with 4 or more inside candles">Mother 4+</button>
+          <button class="tab-btn" data-tab="mothers" title="Hourly mother candle with 3 or more inside candles">Mother 3+ · 1h</button>
           <button class="tab-btn" data-tab="all" title="All Nifty 50">All</button>
         </div>
         <div class="search-row">
@@ -2241,10 +2242,12 @@
       state.chartAbort = ctrl;
 
       state.symbol = symbol;
-      const changedTf = state.tf !== tf;
+      if (state.tab === "mothers" && tf !== "1h") {
+        // A journal link can open a different timeframe outside the hourly scanner.
+        document.querySelector('.tab-btn[data-tab="setups"]').click();
+      }
       state.tf = tf;
       state.mother = null;
-      if (changedTf && state.tab === "mothers") runMotherScan();
       setDrawTool("cursor");
       state.setup = null;
       msOverlay.replaceChildren();
@@ -2374,7 +2377,7 @@
 
     async function runMotherScan(force = false) {
       const request = ++state.motherRequest;
-      const tf = state.tf;
+      const tf = "1h";
       state.motherBusy = true;
       state.motherScan = null;
       updateScanStatus();
@@ -2412,7 +2415,7 @@
         return;
       }
       const checked = data.total - data.unavailable.length;
-      info.textContent = `${checked}/${data.total} checked · 4+ closed candles strictly inside one mother’s high and low, including wicks.`;
+      info.textContent = `${checked}/${data.total} checked · 3+ closed hourly candles strictly inside one mother’s high and low, including wicks.`;
       if (data.unavailable.length) info.textContent += ` ${data.unavailable.length} unavailable.`;
       if (!checked) return;
       const query = state.search.trim().toLowerCase();
@@ -2645,9 +2648,18 @@
     document.querySelectorAll(".tab-btn").forEach((b) => {
       b.onclick = () => {
         state.tab = b.dataset.tab;
+        const hourlyOnly = state.tab === "mothers";
+        document.querySelectorAll("#tf-pills .seg-btn").forEach(button => {
+          button.disabled = hourlyOnly && button.dataset.tf !== "1h";
+          button.title = button.disabled ? "Leave Mother 3+ to change timeframe" : "";
+        });
+        if (hourlyOnly) {
+          if (state.tf !== "1h") loadChart(state.symbol, "1h");
+          runMotherScan();
+        } else {
+          updateScanStatus();
+        }
         drawMsOverlay();
-        if (state.tab === "mothers") runMotherScan();
-        else updateScanStatus();
         document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x === b));
         renderSidebar();
       };

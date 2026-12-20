@@ -5,8 +5,8 @@ from datetime import datetime, timedelta, timezone
 from stock_scanner import Candle
 
 IST = timezone(timedelta(hours=5, minutes=30))
-INTERVALS = {"15m": 15, "30m": 30, "1h": 60, "1d": 1440}
-MIN_BABIES = 4
+MOTHER_TF = "1h"
+MIN_BABIES = 3
 
 
 def active_mother(candles: list[Candle], tf: str, now: datetime) -> dict | None:
@@ -15,7 +15,8 @@ def active_mother(candles: list[Candle], tf: str, now: datetime) -> dict | None:
     A forming candle can invalidate a range but cannot count toward the minimum.
     Yahoo sometimes appends a quote at 15:30, outside the NSE intraday grid.
     """
-    minutes = INTERVALS[tf]
+    if tf != MOTHER_TF:
+        return None
     by_time = {c.ts_ms // 1000: c for c in candles}
     high, low = float("-inf"), float("inf")
     closed = 0
@@ -26,11 +27,9 @@ def active_mother(candles: list[Candle], tf: str, now: datetime) -> dict | None:
         if start > now:
             continue
         end = start.replace(hour=15, minute=30, second=0, microsecond=0)
-        if tf != "1d":
-            elapsed = start.hour * 60 + start.minute - (9 * 60 + 15)
-            if elapsed < 0 or start >= end or elapsed % minutes or start.second:
-                continue
-            end = min(end, start + timedelta(minutes=minutes))
+        if start.hour < 9 or start >= end or start.minute != 15 or start.second:
+            continue
+        end = min(end, start + timedelta(hours=1))
         bar = by_time[ts]
         if end <= now:
             if last_closed is None:
