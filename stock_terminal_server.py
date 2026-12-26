@@ -29,7 +29,17 @@ SHORTLIST_FILE = ROOT / "stock_user_shortlist.json"
 INTERESTED_FILE = ROOT / "stock_interested.json"
 JOURNAL_FILE = ROOT / "stock_journal.json"
 ALERTS_FILE = ROOT / "stock_alerts.json"
+DRAWINGS_FILE = ROOT / "stock_drawings.json"
+FLAGGED_FILE = ROOT / "stock_flagged.json"
 HTML_FILE = ROOT / "stock_terminal.html"
+
+_STATIC_FILES: dict[str, tuple[str, str]] = {
+    "/manifest.json": ("manifest.json", "application/manifest+json; charset=utf-8"),
+    "/sw.js": ("sw.js", "application/javascript; charset=utf-8"),
+    "/logo.png": ("logo.png", "image/png"),
+    "/icon-192.png": ("icon-192.png", "image/png"),
+    "/icon-512.png": ("icon-512.png", "image/png"),
+}
 
 _CANDLE_CACHE: dict[tuple[str, str], tuple[float, list[ss.Candle]]] = {}
 _REFRESHING: set[tuple[str, str]] = set()
@@ -176,6 +186,32 @@ def _save_list_file(path: Path, rows: list[dict]) -> None:
     path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
 
 
+def _load_dict_file(path: Path) -> dict:
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {}
+
+
+def _save_dict_file(path: Path, obj: dict) -> None:
+    path.write_text(json.dumps(obj, indent=2), encoding="utf-8")
+
+
+def _load_str_list_file(path: Path) -> list[str]:
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return [str(x) for x in data if isinstance(x, str)]
+        except Exception:
+            pass
+    return []
+
+
 class StockTerminalHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -211,6 +247,38 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/":
             self._send_html(HTML_FILE)
+            return
+
+        if parsed.path in _STATIC_FILES:
+            fname, ctype = _STATIC_FILES[parsed.path]
+            fpath = ROOT / fname
+            if fpath.exists():
+                body = fpath.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store" if fname == "sw.js" else "public, max-age=3600")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+
+        if parsed.path == "/api/sync":
+            with _STORE_LOCK:
+                drawings = _load_dict_file(DRAWINGS_FILE)
+                flagged = _load_str_list_file(FLAGGED_FILE)
+            self._send_json({"drawings": drawings, "flagged": flagged})
+            return
+
+        if parsed.path == "/api/drawings":
+            with _STORE_LOCK:
+                drawings = _load_dict_file(DRAWINGS_FILE)
+            self._send_json({"drawings": drawings})
+            return
+
+        if parsed.path == "/api/flagged":
+            with _STORE_LOCK:
+                flagged = _load_str_list_file(FLAGGED_FILE)
+            self._send_json({"flagged": flagged})
             return
 
         if parsed.path == "/api/mothers":
@@ -408,6 +476,34 @@ class StockTerminalHandler(BaseHTTPRequestHandler):
                     rows.insert(0, alert)
                     _save_list_file(ALERTS_FILE, rows)
                 self._send_json({"ok": True, "alert": alert, "alerts": rows})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if parsed.path == "/api/drawings":
+            try:
+                data = self._read_json()
+                key = str(data.get("key") or "").strip()
+                items = data.get("list")
+                if not key or not isinstance(items, list):
+                    raise ValueError("key and list required")
+                with _STORE_LOCK:
+                    drawings = _load_dict_file(DRAWINGS_FILE)
+                    if items:
+                        drawings[key] = items
+                    else:
+                        drawings.pop(key, None)
+                    _save_dict_file(DRAWINGS_FILE, drawings)
+                self._send_json({"ok": True, "drawings": drawings})
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+        if parsed.path == "/api/flagged":
+            try:
+                data = self._read_json()
+                flagged = [str(x) for x in (data.get("flagged") or []) if isinstance(x, str)]
+                with _STORE_LOCK:
+                    FLAGGED_FILE.write_text(json.dumps(flagged, indent=2), encoding="utf-8")
+                self._send_json({"ok": True, "flagged": flagged})
             except Exception as exc:
                 self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
             return
